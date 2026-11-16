@@ -3,35 +3,83 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { seoTemplates } from '../../seo.config';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import ArrowIcon from '../../components/ArrowIcon.astro';
 import SubpageSidebar from '../../components/SubpageSidebar.astro';
 
 export async function getStaticPaths() {
-  const notices = await getCollection('notices', ({ data }) => !data.draft);
-  return notices.map((n) => ({ params: { slug: n.slug }, props: { notice: n } }));
+  const notices = (await getCollection('notices', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  return notices.map((n, index) => ({
+    params: { slug: n.slug },
+    props: { notice: n, newer: notices[index - 1], older: notices[index + 1] },
+  }));
 }
 
-const { notice } = Astro.props;
+const { notice, newer, older } = Astro.props;
+const neighbours = [
+  { label: '다음 글', item: newer },
+  { label: '이전 글', item: older },
+].filter((entry) => entry.item);
 const { Content } = await notice.render();
 const fmt = (d: Date) => d.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 <BaseLayout title={seoTemplates.notice(notice.data.title).title} description={seoTemplates.notice(notice.data.title).description}>
-  <div class="page-board page-notice-detail">
-    <div class="container subpage-layout">
-      <SubpageSidebar />
-      <div class="subpage-main">
-      <Breadcrumb items={[
-        { name: '공지사항', href: '/notice/' },
-        { name: notice.data.title },
-      ]} />
-      <article class="article article-board">
-        <header>
-          <h1>{notice.data.title}</h1>
-          <p class="meta"><time datetime={notice.data.pubDate.toISOString()}>{fmt(notice.data.pubDate)}</time></p>
-        </header>
-        <div class="prose"><Content /></div>
-        <p class="back"><a href="/notice/">← 공지사항 목록</a></p>
-      </article>
+  <div class="page-board page-notice-detail subpage subpage--article">
+    <SubpageSidebar />
+    <article class="article article-board">
+      <!-- Notice hero -->
+      <header class="subpage-hero subpage-hero--article article__header" data-subpage-hero data-ambient>
+        <div class="subpage-hero__sky" aria-hidden="true">
+          <span class="subpage-hero__word" data-subpage-word><span>NOTICE</span></span>
+          <span class="subpage-hero__cloud subpage-hero__cloud--left" data-subpage-cloud="left">
+            <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+          </span>
+          <span class="subpage-hero__cloud subpage-hero__cloud--right" data-subpage-cloud="right">
+            <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+          </span>
+        </div>
+        <div class="container article__container subpage-hero__inner">
+          <Breadcrumb items={[
+            { name: '공지사항', href: '/notice/' },
+            { name: notice.data.title },
+          ]} />
+        </div>
+      </header>
+
+      <!-- Notice document -->
+      <div class="container article__container article__container--sheet">
+        <div class="article-sheet board-doc">
+          <div class="board-doc__head">
+            <p class="board-doc__meta">
+              <span class="board-doc__label">공지사항</span>
+              <time datetime={notice.data.pubDate.toISOString()}>{fmt(notice.data.pubDate)}</time>
+            </p>
+            <h1 class="board-doc__title">{notice.data.title}</h1>
+          </div>
+
+          <div class="prose"><Content /></div>
+
+          {neighbours.length > 0 && (
+            <nav class="board-doc__nav" aria-label="다른 공지사항">
+              {neighbours.map(({ label, item }) => (
+                <a class="board-doc__nav-item" href={`/notice/${item.slug}/`}>
+                  <span class="board-doc__nav-label">{label}</span>
+                  <span class="board-doc__nav-title">{item.data.title}</span>
+                  <time datetime={item.data.pubDate.toISOString()}>{fmt(item.data.pubDate)}</time>
+                </a>
+              ))}
+            </nav>
+          )}
+
+          <p class="board-doc__foot">
+            <a class="board-doc__list" href="/notice/"><ArrowIcon /><span>목록으로</span></a>
+          </p>
+        </div>
       </div>
-    </div>
+    </article>
   </div>
+
+  <script>
+    import '../../scripts/subpage.js';
+  </script>
 </BaseLayout>

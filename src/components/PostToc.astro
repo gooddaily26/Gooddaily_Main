@@ -49,22 +49,29 @@ for (const h of relevant) {
   </nav>
 )}
 
-<style>
+<style is:global>
+  /* Post table of contents */
   .post-toc {
-    margin: 24px 0;
-    padding: 20px 24px;
-    border: 1px solid #e2eaf5;
-    border-radius: 18px;
-    background: #fff;
-    font-family: var(--font-body);
+    margin-top: var(--space-7);
+    padding: var(--space-7) var(--space-7) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
   }
 
   .post-toc__title {
-    margin: 0 0 10px;
-    color: #102b5f;
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    margin: 0 0 var(--space-3);
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand);
+    color: var(--color-white);
     font-family: var(--font-display);
-    font-size: 16px;
+    font-size: var(--fs-small);
     font-weight: 600;
+    line-height: 1;
+    letter-spacing: .02em;
   }
 
   .post-toc ol {
@@ -76,36 +83,60 @@ for (const h of relevant) {
 
   .post-toc li {
     counter-increment: toc;
-    padding: 3px 0;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.6;
   }
 
-  .post-toc li::before {
-    content: counters(toc, ".") ". ";
-    color: #3367f6;
+  .post-toc > ol > li > a {
+    color: var(--color-heading);
     font-weight: 600;
   }
 
   .post-toc li ol {
-    margin-top: 2px;
-    padding-left: 18px;
+    padding-left: var(--space-6);
   }
 
   .post-toc a {
-    color: #405577;
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: 9px 0;
+    color: var(--color-ink-700);
     text-decoration: none;
-    word-break: keep-all;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      transform var(--dur-hover) var(--ease-expo);
   }
 
-  .post-toc a:hover {
-    color: #3367f6;
-    text-decoration: underline;
+  .post-toc a::before {
+    flex: 0 0 auto;
+    min-width: 1.4em;
+    color: var(--color-brand);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    content: counters(toc, ".");
   }
 
-  @media (max-width: 620px) {
+  @media (hover: hover) {
+    .post-toc a:hover {
+      color: var(--color-brand);
+      transform: translateX(var(--space-2));
+    }
+  }
+
+  @media (max-width: 768px) {
     .post-toc {
-      padding: 16px 18px;
+      margin-top: var(--space-6);
+      padding: var(--space-5);
+    }
+
+    .post-toc li ol {
+      padding-left: var(--space-5);
+    }
+
+    .post-toc a {
+      text-wrap: balance;
     }
   }
 </style>

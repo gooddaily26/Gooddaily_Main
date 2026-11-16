@@ -14,6 +14,9 @@
  */
 
 const CALLOUT_TYPES = new Set(['info', 'tip', 'warn', 'point']);
+const TEXT_DIRECTIVES = new Set(['hl', 'button']);
+
+const toText = (node) => (node.type === 'text' ? node.value : (node.children || []).map(toText).join(''));
 
 export default function remarkGoodaily() {
   return (tree) => walk(tree);
@@ -32,12 +35,25 @@ function walk(node) {
       walk(child);
       return;
     }
+    // 정의되지 않은 인라인 지시어(예: "09:00"의 ":00")는 원래 글자로 되돌림
+    if (child.type === 'textDirective' && !TEXT_DIRECTIVES.has(child.name)) {
+      const label = child.children && child.children.length ? `[${toText(child)}]` : '';
+      node.children[i] = { type: 'text', value: `:${child.name}${label}` };
+      return;
+    }
     transform(child);
     walk(child);
   });
 }
 
 function transform(node) {
+  // 본문 이미지는 화면에 가까워질 때 불러온다
+  if (node.type === 'image') {
+    node.data = node.data || {};
+    node.data.hProperties = { ...(node.data.hProperties || {}), loading: 'lazy', decoding: 'async' };
+    return;
+  }
+
   // 강조 박스 (블록)
   if (node.type === 'containerDirective' && node.name === 'callout') {
     const raw = node.attributes && node.attributes.type;

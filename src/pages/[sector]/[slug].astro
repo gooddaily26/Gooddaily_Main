@@ -3,8 +3,11 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBrand } from '../../seo.config';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import ArrowIcon from '../../components/ArrowIcon.astro';
+import ContactCta from '../../components/ContactCta.astro';
 import PostToc from '../../components/PostToc.astro';
 import SubpageSidebar from '../../components/SubpageSidebar.astro';
+import { getPublicImageSize } from '../../lib/image-size.mjs';
 import { getService, SITE } from '../../consts';
 
 export async function getStaticPaths() {
@@ -18,6 +21,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content, headings } = await post.render();
 const service = getService(post.data.sector)!;
+const heroSize = await getPublicImageSize(post.data.heroImage);
 
 const siblings = (await getCollection('posts', ({ data, slug }) =>
   data.sector === post.data.sector && slug !== post.slug && !data.draft))
@@ -47,190 +51,95 @@ const fmt = (d: Date) => d.toLocaleDateString('ko-KR', { year: 'numeric', month:
 >
   <script type="application/ld+json" slot="jsonld" set:html={JSON.stringify(articleJsonLd)} />
 
-  <div class="page-post">
-    <div class="container subpage-layout">
-      <SubpageSidebar />
-      <div class="subpage-main">
-    <Breadcrumb items={[
-      { name: service.name, href: `/${service.slug}/` },
-      { name: post.data.title },
-    ]} />
+  <div class="page-post subpage subpage--article">
 
-  <article class="article article-board">
-    <header>
-      <h1>{post.data.title}</h1>
-      <p class="meta">
-        <a href={`/${service.slug}/`}>{service.name}</a>
-        <span aria-hidden="true"> · </span>
-        <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
-      </p>
-    </header>
+    <SubpageSidebar />
+    <div class="article-progress" aria-hidden="true" data-article-progress><span></span></div>
 
-    {post.data.heroImage && (
-      <img src={post.data.heroImage} alt={post.data.heroImageAlt ?? post.data.title} />
-    )}
+    <article class="article" data-article>
+      <!-- Post hero -->
+      <header class="subpage-hero subpage-hero--article article__header" data-subpage-hero data-ambient>
+        <div class="subpage-hero__sky" aria-hidden="true">
+          <span class="subpage-hero__word" data-subpage-word><span>INSIGHT</span></span>
+          <span class="subpage-hero__cloud subpage-hero__cloud--left" data-subpage-cloud="left">
+            <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+          </span>
+          <span class="subpage-hero__cloud subpage-hero__cloud--right" data-subpage-cloud="right">
+            <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+          </span>
+        </div>
+        <div class="container article__container subpage-hero__inner">
+          <Breadcrumb items={[
+            { name: service.name, href: `/${service.slug}/` },
+            { name: post.data.title },
+          ]} />
+          <p class="meta" data-intro="0">
+            <a href={`/${service.slug}/`}>{service.name}</a>
+            <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
+          </p>
+          <h1 data-intro="0">{post.data.title}</h1>
+        </div>
+      </header>
 
-    <PostToc headings={headings} />
+      <!-- Post sheet -->
+      <div class="container article__container article__container--sheet">
+        <div class:list={['article-sheet', post.data.heroImage && 'article-sheet--figure']}>
+          {post.data.heroImage && (
+            <figure class="article__hero">
+              <img
+                src={post.data.heroImage}
+                alt={post.data.heroImageAlt ?? post.data.title}
+                width={heroSize?.width}
+                height={heroSize?.height}
+                fetchpriority="high"
+                decoding="async"
+              />
+            </figure>
+          )}
 
-    <div class="prose">
-      <Content />
-    </div>
+          <PostToc headings={headings} />
 
-    <p class="back-to-pillar">
-      <a href={`/${service.slug}/`}>← {service.name} 전체 보기</a>
-    </p>
+          <div class="prose">
+            <Content />
+          </div>
 
-    {siblings.length > 0 && (
-      <aside class="related-posts" aria-labelledby="related-posts-title">
-        <h2 id="related-posts-title">{service.name}의 다른 글</h2>
-        <ul>
-          {siblings.map((s) => (
-            <li><a href={`/${s.data.sector}/${s.slug}/`}>{s.data.title}</a></li>
-          ))}
-        </ul>
-      </aside>
-    )}
-  </article>
+          <p class="back-to-pillar">
+            <a class="common-link-arrow" href={`/${service.slug}/`}>
+              <span>{service.name} 전체 보기</span> <ArrowIcon />
+            </a>
+          </p>
+
+          {siblings.length > 0 && (
+            <aside class="related-posts" aria-labelledby="related-posts-title">
+              <h2 id="related-posts-title">{service.name}의 다른 글</h2>
+              <ul class="common-list">
+                {siblings.map((s) => (
+                  <li>
+                    <a class="common-list__item" href={`/${s.data.sector}/${s.slug}/`}>
+                      <span class="common-list__body">
+                        <span class="common-list__title">{s.data.title}</span>
+                      </span>
+                      <time class="common-list__meta" datetime={s.data.pubDate.toISOString()}>{fmt(s.data.pubDate)}</time>
+                      <span class="common-list__arrow"><ArrowIcon /></span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+        </div>
       </div>
-    </div>
+    </article>
+
+    <ContactCta
+      title={`${service.name} 상담이 필요하신가요?`}
+      description="사업장 상황을 먼저 듣고, 필요한 내용을 안내해 드립니다."
+      phone={service.phone}
+    />
   </div>
+
+  <script>
+    import '../../scripts/subpage.js';
+    import '../../scripts/article.js';
+  </script>
 </BaseLayout>
-
-<style is:global>
-  .article {
-    max-width: none;
-    margin: 0;
-    padding: 34px 42px 48px;
-  }
-
-  .article header {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  .article h1 {
-    max-width: 760px;
-    margin-bottom: 14px;
-    color: #102b5f;
-    font-family: var(--font-display);
-    font-size: 21px;
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: 0;
-    word-break: keep-all;
-  }
-
-  .meta {
-    color: #8392a8;
-    font-family: var(--font-caption);
-    font-size: 14px;
-    font-weight: 300;
-  }
-
-  .meta a {
-    color: #3367f6;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .article img {
-    border-radius: 20px;
-    margin: 24px 0;
-  }
-
-  .prose {
-    padding: 24px;
-    border-radius: 18px;
-    background: #f7f9fc;
-    color: #405577;
-    font-family: var(--font-body);
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1.85;
-    word-break: keep-all;
-  }
-
-  .prose :global(h2) {
-    margin-top: 38px;
-    margin-bottom: 16px;
-    padding-top: 24px;
-    border-top: 1px solid #e6eef8;
-    color: #102b5f;
-    font-family: var(--font-display);
-    font-size: 21px;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .prose :global(p) {
-    margin: 0 0 18px;
-  }
-
-  .prose :global(:last-child) {
-    margin-bottom: 0;
-  }
-
-  .prose :global(blockquote) {
-    margin: 0 0 28px;
-    padding: 0 0 0 16px;
-    border-left: 3px solid #d6e7f8;
-    color: #6b7d96;
-    font-family: var(--font-caption);
-    font-size: 15px;
-    line-height: 1.75;
-  }
-
-  .prose :global(blockquote p) {
-    margin-bottom: 0;
-  }
-
-  .prose :global(img) {
-    border-radius: 20px;
-  }
-
-  .back-to-pillar { margin-top: 2.5rem; }
-  .back-to-pillar a { color: #3367f6; font-size: 15px; text-decoration: none; font-weight: 500; }
-  .related-posts {
-    margin-top: 46px;
-    padding-top: 24px;
-    border-top: 1px solid #dbe1e7;
-  }
-
-  .related-posts h2 {
-    margin-bottom: 14px;
-    color: #102b5f;
-    font-size: 21px;
-    font-weight: 600;
-  }
-
-  .related-posts ul { list-style: none; padding: 0; }
-  .related-posts li { padding: 8px 0; }
-  .related-posts a {
-    color: #405577;
-    font-size: 15px;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  @media (max-width: 620px) {
-    .article {
-      padding-top: 24px;
-      padding-left: 0;
-      padding-right: 0;
-      padding-bottom: 52px;
-    }
-
-    .article h1 {
-      font-size: 21px;
-    }
-
-    .prose {
-      font-size: 15px;
-    }
-
-    .prose :global(h2) {
-      font-size: 20px;
-    }
-  }
-</style>

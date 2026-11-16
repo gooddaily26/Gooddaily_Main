@@ -1,16 +1,50 @@
 ---
 import { SITE, MAIN_NAV, UTIL_NAV, CONTACT } from '../consts';
-import ArrowIcon from './ArrowIcon.astro';
+import Button from './Button.astro';
 
 const path = Astro.url.pathname;
-const isSubpage = path !== '/';
+const companyPaths = ['/about/'];
+const serviceNav = MAIN_NAV.filter((item) => !companyPaths.includes(item.href));
+const companyNav = [...MAIN_NAV.filter((item) => companyPaths.includes(item.href)), ...UTIL_NAV];
+const isCurrent = (href: string) => path === href || (href !== '/' && path.startsWith(href));
 ---
 
-<header class:list={['site-header', { 'site-header--subpage': isSubpage }]} data-site-header>
-  <div class="container site-header__inner">
+<header class="site-header" data-site-header>
+  <div class="site-header__bar">
     <a href="/" class="site-brand" aria-label={`${SITE.name} 홈`}>
-      <img src="/images/brand/logo.png" alt={SITE.name} class="site-brand__logo" />
+      <img src="/images/brand/logo.webp" alt={SITE.name} class="site-brand__logo" width="480" height="97" />
     </a>
+
+    <nav class="site-nav" id="site-nav" aria-label="주 메뉴" data-site-nav data-lenis-prevent>
+      <span class="site-nav__glider" aria-hidden="true"></span>
+      <ul class="site-nav__list">
+        {serviceNav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >{item.label}</a>
+          </li>
+        ))}
+        {companyNav.map((item, index) => (
+          <li class:list={['site-nav__util', index === 0 && 'site-nav__util--first']}>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >{item.label}</a>
+          </li>
+        ))}
+      </ul>
+      <div class="site-nav__actions">
+        <Button href={CONTACT.phoneHref} label="전화 상담" />
+        <Button href={CONTACT.kakaoChannel} label="카카오톡 문의" variant="kakao" external />
+      </div>
+    </nav>
+
+    <div class="site-header__cta-group">
+      <Button href={CONTACT.phoneHref} label="전화 상담" size="small" arrow={false} ariaLabel="전화 상담" class="site-header__cta" />
+      <Button href={CONTACT.kakaoChannel} label="카카오톡 문의" variant="light" size="small" arrow={false} external ariaLabel="카카오톡 문의" class="site-header__cta site-header__cta--kakao common-button--to-kakao" />
+    </div>
 
     <button
       class="site-menu-toggle"
@@ -24,36 +58,6 @@ const isSubpage = path !== '/';
       <span></span>
       <span></span>
     </button>
-
-    <nav class="site-nav" id="site-nav" aria-label="주 메뉴" data-site-nav>
-      <ul class="site-nav__list">
-        {MAIN_NAV.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              aria-current={path === item.href ? 'page' : undefined}
-            >{item.label}</a>
-          </li>
-        ))}
-        {UTIL_NAV.map((item) => (
-          <li class="site-nav__util">
-            <a
-              href={item.href}
-              aria-current={path === item.href ? 'page' : undefined}
-            >{item.label}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    <div class="site-header__cta-group">
-      <a class="common-button common-button--primary site-header__cta" href={CONTACT.phoneHref} aria-label="전화 상담">
-        전화 상담 <ArrowIcon />
-      </a>
-      <a class="common-button common-button--glass site-header__cta" href={CONTACT.kakaoChannel} target="_blank" rel="noopener" aria-label="카카오톡 문의">
-        카카오톡 문의 <ArrowIcon />
-      </a>
-    </div>
   </div>
 </header>
 
@@ -65,27 +69,49 @@ const isSubpage = path !== '/';
 
     if (!siteHeader || !siteMenuToggle || !siteNav) return;
 
-    const updateHeaderState = () => {
-      const shouldUseSubpageBrand = window.location.pathname !== '/';
+    const navLinks = Array.from(siteNav.querySelectorAll('.site-nav__list a'));
 
+    const updateHeaderState = () => {
       siteHeader.classList.toggle('site-header--scrolled', window.scrollY > 12);
-      siteHeader.classList.toggle('site-header--subpage', shouldUseSubpageBrand);
     };
+
+    // The scrollbar width lets the bar line its menu up with the page content, which is measured without it.
+    const updateScrollbar = () => {
+      // The page scrolls on the body here, so its scrollbar is taken from whichever element is narrower.
+      const inner = Math.min(document.documentElement.clientWidth, document.body.clientWidth);
+      document.documentElement.style.setProperty('--scrollbar', `${Math.max(0, window.innerWidth - inner)}px`);
+    };
+
+    const moveGlider = (link) => {
+      if (!link) {
+        siteNav.classList.remove('site-nav--gliding');
+        return;
+      }
+      const navRect = siteNav.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      siteNav.style.setProperty('--glider-x', `${linkRect.left - navRect.left}px`);
+      siteNav.style.setProperty('--glider-width', `${linkRect.width}px`);
+      siteNav.classList.add('site-nav--gliding');
+    };
+
+    const getCurrentLink = () => navLinks.find((link) => link.getAttribute('aria-current') === 'page');
 
     const updateNavCurrent = () => {
       const currentPath = window.location.pathname;
-      siteNav.querySelectorAll('a').forEach((link) => {
+      navLinks.forEach((link) => {
         const linkPath = new URL(link.href).pathname;
-        if (linkPath === currentPath) {
+        if (linkPath === currentPath || (linkPath !== '/' && currentPath.startsWith(linkPath))) {
           link.setAttribute('aria-current', 'page');
         } else {
           link.removeAttribute('aria-current');
         }
       });
+      moveGlider(getCurrentLink());
     };
 
     const setMenuOpen = (isOpen) => {
       siteHeader.classList.toggle('site-header--menu-open', isOpen);
+      document.documentElement.classList.toggle('is-menu-open', isOpen);
       siteMenuToggle.setAttribute('aria-expanded', String(isOpen));
       siteMenuToggle.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
     };
@@ -104,26 +130,32 @@ const isSubpage = path !== '/';
         }
       });
 
-      document.addEventListener('click', (event) => {
-        if (
-          siteHeader.classList.contains('site-header--menu-open') &&
-          event.target instanceof Node &&
-          !siteHeader.contains(event.target)
-        ) {
-          setMenuOpen(false);
-        }
+      navLinks.forEach((link) => {
+        link.addEventListener('pointerenter', () => moveGlider(link));
+        link.addEventListener('focus', () => moveGlider(link));
+      });
+      siteNav.addEventListener('pointerleave', () => moveGlider(getCurrentLink()));
+      siteNav.addEventListener('focusout', () => moveGlider(getCurrentLink()));
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMenuOpen(false);
       });
 
       window.addEventListener('resize', () => {
-        if (window.matchMedia('(min-width: 821px)').matches) {
+        updateScrollbar();
+        if (window.matchMedia('(min-width: 1240px)').matches) {
           setMenuOpen(false);
         }
+        moveGlider(getCurrentLink());
       });
 
       window.addEventListener('scroll', updateHeaderState, { passive: true });
+      if ('ResizeObserver' in window) new ResizeObserver(updateScrollbar).observe(document.body);
+      document.fonts?.ready.then(() => moveGlider(getCurrentLink()));
     }
 
     setMenuOpen(false);
+    updateScrollbar();
     updateHeaderState();
     updateNavCurrent();
   };

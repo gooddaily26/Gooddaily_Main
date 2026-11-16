@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SEO } from '../../seo.config';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import ArrowIcon from '../../components/ArrowIcon.astro';
 import SubpageSidebar from '../../components/SubpageSidebar.astro';
 
 const notices = (await getCollection('notices', ({ data }) => !data.draft))
@@ -11,34 +12,68 @@ const notices = (await getCollection('notices', ({ data }) => !data.draft))
 const fmt = (d: Date) => d.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 <BaseLayout title={SEO.notice.title} description={SEO.notice.description} ogTitle={SEO.notice.ogTitle} ogDescription={SEO.notice.ogDescription} image={SEO.notice.ogImage}>
-  <div class="page-board page-notice">
-    <div class="container subpage-layout">
-      <SubpageSidebar />
-      <div class="subpage-main">
-      <Breadcrumb items={[{ name: '공지사항' }]} />
-      <section class="board-panel" aria-labelledby="notice-title">
-        <div class="board-header">
-          <p class="common-badge">Notice</p>
-          <h1 id="notice-title">공지사항</h1>
-          <p>굿데일리의 주요 안내와 운영 소식을 확인하세요.</p>
+  <div class="page-board page-notice subpage">
+    <SubpageSidebar />
+    <!-- Notice hero -->
+    <header class="subpage-hero subpage-hero--split subpage-hero--board board-header" data-subpage-hero data-ambient>
+      <div class="subpage-hero__sky" aria-hidden="true">
+        <span class="subpage-hero__word" data-subpage-word><span>NOTICE</span></span>
+        <span class="subpage-hero__cloud subpage-hero__cloud--left" data-subpage-cloud="left">
+          <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+        </span>
+        <span class="subpage-hero__cloud subpage-hero__cloud--right" data-subpage-cloud="right">
+          <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+        </span>
+      </div>
+      <div class="container subpage-hero__inner">
+        <div class="subpage-hero__text">
+          <Breadcrumb items={[{ name: '공지사항' }]} />
+          <p class="common-label" data-intro="0">Notice</p>
+          <h1 class="common-title" id="notice-title" data-intro="0">공지사항</h1>
+          <p class="common-lead" data-intro="1">굿데일리의 주요 안내와 운영 소식을 확인하세요.</p>
         </div>
+        <div class="board-hero__emblem" aria-hidden="true" data-intro="2">
+          <span class="subpage-hero__glow"></span>
+          <span class="subpage-hero__orbit"><i></i><i></i></span>
+          <span class="subpage-hero__orbit board-hero__orbit"><i></i></span>
+          <img class="board-hero__object" src="/images/home/support-notice.webp" alt="" width="261" height="350" decoding="async" />
+        </div>
+      </div>
+    </header>
 
+    <!-- Notice list -->
+    <section class="subpage-section board-panel" aria-labelledby="notice-title" data-intro="2">
+      <div class="container">
         {notices.length === 0 ? (
-          <p class="board-empty">등록된 공지가 없습니다.</p>
+          <div class="subpage-empty board-empty">
+            <span class="subpage-empty__icon" aria-hidden="true">
+              <svg viewBox="0 0 36 36" focusable="false">
+                <path d="M10.5 27.5a6.5 6.5 0 0 1-.9-12.94 8.5 8.5 0 0 1 16.52 1.2A5.9 5.9 0 0 1 25 27.5Z" />
+              </svg>
+            </span>
+            <p>등록된 공지가 없습니다.</p>
+          </div>
         ) : (
-          <ul class="board-list">
-            {notices.map((n) => (
+          <ul class="common-list common-list--light subpage-list--filled board-list">
+            {notices.map((n, index) => (
               <li>
-                <a href={`/notice/${n.slug}/`}>
-                  <span>{n.data.title}</span>
-                  <time datetime={n.data.pubDate.toISOString()}>{fmt(n.data.pubDate)}</time>
+                <a class="common-list__item" href={`/notice/${n.slug}/`}>
+                  <span class="board-list__index" aria-hidden="true">{String(notices.length - index).padStart(2, '0')}</span>
+                  <span class="common-list__body">
+                    <span class="common-list__title">{n.data.title}</span>
+                  </span>
+                  <time class="common-list__meta" datetime={n.data.pubDate.toISOString()}>{fmt(n.data.pubDate)}</time>
+                  <span class="common-list__arrow"><ArrowIcon /></span>
                 </a>
               </li>
             ))}
           </ul>
         )}
-      </section>
       </div>
-    </div>
+    </section>
   </div>
+
+  <script>
+    import '../../scripts/subpage.js';
+  </script>
 </BaseLayout>

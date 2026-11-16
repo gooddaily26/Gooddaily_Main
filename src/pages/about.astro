@@ -3,59 +3,141 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SEO } from '../seo.config';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import ArrowIcon from '../components/ArrowIcon.astro';
+import ContactCta from '../components/ContactCta.astro';
 import SubpageSidebar from '../components/SubpageSidebar.astro';
-import { SITE, CONTACT, SERVICES_ORDERED } from '../consts';
+import { SITE, BUSINESS, CONTACT, SERVICES_ORDERED } from '../consts';
+
+const serviceObjects = {
+  marketing: { src: '/images/home/object-marina-marketing.webp', width: 397, height: 350 },
+  terminal: { src: '/images/home/object-marina-terminal.webp', width: 363, height: 350 },
+  voucher: { src: '/images/home/object-marina-voucher.webp', width: 611, height: 350 },
+  solution: { src: '/images/home/object-marina-solution.webp', width: 385, height: 350 },
+};
 ---
 
 <BaseLayout title={SEO.about.title} description={SEO.about.description} ogTitle={SEO.about.ogTitle} ogDescription={SEO.about.ogDescription} image={SEO.about.ogImage}>
-  <div class="page-about">
-    <div class="container subpage-layout">
-      <SubpageSidebar />
-      <div class="subpage-main">
-      <Breadcrumb items={[{ name: '회사소개' }]} />
-
-      <article class="service-panel">
-      <section class="about-hero" aria-labelledby="about-title">
-        <div>
-          <p class="common-badge">About Good Daily</p>
-          <h1 id="about-title">사업 운영에 필요한 일을 함께 정리하는 파트너</h1>
-          <p>
-            {SITE.name}는 결제, 상품권 자동매입, 검색 마케팅, 업무 솔루션 개발을 한 흐름에서 바라보고
-            고객의 상황에 맞는 실무형 서비스를 제공합니다.
+  <div class="page-about subpage">
+    <SubpageSidebar />
+    <!-- About hero -->
+    <header class="subpage-hero subpage-hero--split about-hero" data-subpage-hero data-ambient>
+      <div class="subpage-hero__sky" aria-hidden="true">
+        <span class="subpage-hero__word" data-subpage-word><span>ABOUT</span></span>
+        <span class="subpage-hero__cloud subpage-hero__cloud--left" data-subpage-cloud="left">
+          <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+        </span>
+        <span class="subpage-hero__cloud subpage-hero__cloud--right" data-subpage-cloud="right">
+          <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+        </span>
+      </div>
+      <div class="container subpage-hero__inner">
+        <div class="subpage-hero__text">
+          <Breadcrumb items={[{ name: '회사소개' }]} />
+          <p class="common-label" data-intro="0">About Good Daily</p>
+          <h1 class="common-title" id="about-title" data-intro="0">사업에 필요한 일을 함께 챙기는 파트너</h1>
+          <p class="common-lead" data-intro="1">
+            {SITE.name}는 결제, 상품권 자동매입, 검색 마케팅, 업무 솔루션 개발을 따로 보지 않고 하나로 이어서 봅니다.
+            그래서 상황에 꼭 맞는 서비스를 드릴 수 있습니다.
           </p>
         </div>
-        <div class="about-hero__media" aria-hidden="true">
-          <img src="/images/home/about-gooddaily-meeting.png" alt="" loading="lazy" />
+        <div class="home-about__visual about-hero__visual" aria-hidden="true" data-intro="2">
+          <span class="subpage-hero__glow"></span>
+          <svg class="home-about__ring" viewBox="0 0 200 200" focusable="false">
+            <defs>
+              <path id="about-hero-ring-path" d="M100 100m-94 0a94 94 0 1 1 188 0a94 94 0 1 1-188 0" />
+            </defs>
+            <text>
+              <textPath href="#about-hero-ring-path" textLength="586" lengthAdjust="spacing">GOOD DAILY · SINCE 2019 · GOOD DAILY · SINCE 2019 · GOOD DAILY · SINCE 2019 · </textPath>
+            </text>
+          </svg>
+          <img src="/images/home/about-gooddaily-meeting.webp" alt="" width="500" height="500" decoding="async" />
         </div>
-      </section>
+      </div>
+    </header>
 
-      <section class="about-section" aria-labelledby="about-services-title">
-        <div class="about-section__header">
-          <h2 id="about-services-title">굿데일리가 다루는 일</h2>
+    <!-- About story -->
+    <section class="subpage-section about-story" aria-labelledby="about-story-title">
+      <div class="container subpage-split">
+        <div class="common-section-header common-section-header--left">
+          <p class="common-label" data-reveal="up">Story</p>
+          <h2 id="about-story-title" data-reveal="title">전문가들이 모여 만든, 굿데일리</h2>
         </div>
-        <ul class="about-service-list">
+        <div class="about-story__body">
+          <p data-subpage-statement>
+            굿데일리는 2019년 네이버·구글 검색최적화(SEO)와 구글 광고(Ads) 기반의
+            마케팅 대행에서 시작했습니다. 고객마다 다른 니즈에 맞춰 광고 환경을 직접
+            설계해 온 경험을 바탕으로, 단순 운영을 넘어 광고 관련 기술 개발로 영역을
+            넓혔습니다.
+          </p>
+          <p data-subpage-statement>
+            이후 업계 최초로 상품권 자동매입 솔루션을 자체 개발했고, PG 결제대행까지
+            사업을 확장했습니다. 마케팅·결제·상품권·개발 각 분야의 전문가들이 한자리에
+            모여 지금의 굿데일리를 이룹니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- About company -->
+    <section class="subpage-section about-company" aria-labelledby="about-company-title">
+      <div class="container subpage-split">
+        <div class="common-section-header common-section-header--left">
+          <p class="common-label" data-reveal="up">Company</p>
+          <h2 id="about-company-title" data-reveal="title">회사 정보</h2>
+        </div>
+        <dl class="subpage-facts subpage-facts--flush" data-reveal="up">
+          <div><dt>상호</dt><dd>{BUSINESS.company}</dd></div>
+          <div><dt>대표</dt><dd>{BUSINESS.ceo}</dd></div>
+          <div><dt>사업자등록번호</dt><dd>{BUSINESS.bizNo}</dd></div>
+          <div><dt>주소</dt><dd>{BUSINESS.address}</dd></div>
+          <div><dt>고객문의</dt><dd><a href={CONTACT.phoneHref}>{CONTACT.phoneDisplay}</a></dd></div>
+          <div><dt>팩스</dt><dd>{CONTACT.faxDisplay}</dd></div>
+          <div><dt>이메일</dt><dd><a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- About services -->
+    <section class="subpage-section subpage-section--ghost about-section" aria-labelledby="about-services-title">
+      <span class="subpage-ghost" aria-hidden="true" data-subpage-drift><span>SERVICES</span></span>
+      <div class="container subpage-split">
+        <div class="common-section-header common-section-header--left about-section__header">
+          <p class="common-label" data-reveal="up">Services</p>
+          <h2 id="about-services-title" data-reveal="title">굿데일리가 다루는 일</h2>
+        </div>
+        <ul class="common-list common-list--light about-service-list" data-reveal-group>
           {SERVICES_ORDERED.map((service) => (
             <li>
-              <a href={`/${service.slug}/`}>
-                <strong>{service.name}</strong>
-                <span>{service.tagline}</span>
-                <ArrowIcon />
+              <a class="common-list__item" href={`/${service.slug}/`}>
+                <span class="about-service__visual" aria-hidden="true">
+                  <img
+                    src={serviceObjects[service.slug].src}
+                    alt=""
+                    width={serviceObjects[service.slug].width}
+                    height={serviceObjects[service.slug].height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
+                <span class="common-list__body">
+                  <span class="common-list__title">{service.name}</span>
+                  <span class="common-list__desc">{service.tagline}</span>
+                </span>
+                <span class="common-list__arrow"><ArrowIcon /></span>
               </a>
             </li>
           ))}
         </ul>
-      </section>
-
-      <section class="about-cta" aria-labelledby="about-cta-title">
-        <h2 id="about-cta-title">필요한 서비스가 있다면 상담으로 시작하세요</h2>
-        <p>현재 상황을 확인한 뒤 결제, 상품권, 마케팅, 솔루션 중 필요한 흐름을 함께 정리해 드립니다.</p>
-        <div class="about-cta__actions">
-          <a class="common-button common-button--primary" href={CONTACT.phoneHref}>전화 상담 <ArrowIcon /></a>
-          <a class="common-button common-button--kakao" href={CONTACT.kakaoChannel} target="_blank" rel="noopener">카카오톡 문의 <ArrowIcon /></a>
-        </div>
-      </section>
-      </article>
       </div>
-    </div>
+    </section>
+
+    <ContactCta
+      id="about-cta-title"
+      title="필요한 서비스가 있다면 상담으로 시작하세요"
+      description="지금 상황을 먼저 듣고, 결제·상품권·마케팅·솔루션 중 무엇이 필요한지 함께 정리해 드립니다."
+    />
   </div>
+
+  <script>
+    import '../scripts/subpage.js';
+  </script>
 </BaseLayout>

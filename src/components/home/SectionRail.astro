@@ -1,0 +1,447 @@
+---
+// Home rail: a fixed section gauge on the left edge. A ruled scale with one long tick per section,
+// a pointer that travels with the page and a label beside the current tick.
+const sections = [
+  { name: 'Home', href: '#main', target: '[data-hero]' },
+  { name: 'Services', href: '#home-services', target: '#home-services' },
+  { name: 'Flow', href: '#home-flow', target: '[data-flow]' },
+  { name: 'About', href: '#home-about', target: '#home-about' },
+  { name: 'Partners', href: '#home-partners', target: '.home-partners' },
+  { name: 'Support', href: '#home-support', target: '#home-support' },
+];
+
+// Ticks per section, the long one included. The scale height in the styles assumes the same count.
+const DIVISION = 10;
+const notches = Array.from({ length: DIVISION - 1 }, (_, index) => index + 1);
+const sectionNumber = (index) => String(index + 1).padStart(2, '0');
+---
+
+<nav class="home-rail" aria-label="섹션 바로가기" data-rail>
+  <ol class="home-rail__list">
+    {sections.map((section, index) => (
+      <li class="home-rail__item" style={`--rail-row: ${index}`}>
+        <a class="home-rail__link" href={section.href} data-rail-link data-rail-target={section.target}>
+          <span class="home-rail__tick home-rail__tick--long" style={`--rail-order: ${index * DIVISION}`} data-rail-tick></span>
+          <span class="home-rail__label">
+            <span class="home-rail__clip home-rail__clip--index" aria-hidden="true" data-rail-index><span>{sectionNumber(index)}</span></span>
+            <span class="home-rail__clip home-rail__clip--name" data-rail-name><span>{section.name}</span></span>
+          </span>
+        </a>
+        {notches.map((notch) => (
+          <span
+            class:list={['home-rail__tick', notch === DIVISION / 2 && 'home-rail__tick--half']}
+            style={`--rail-notch: ${notch}; --rail-order: ${index * DIVISION + notch}`}
+            aria-hidden="true"
+            data-rail-tick
+          ></span>
+        ))}
+      </li>
+    ))}
+  </ol>
+  <span
+    class="home-rail__tick home-rail__tick--end"
+    style={`--rail-notch: ${sections.length * DIVISION}; --rail-order: ${sections.length * DIVISION}`}
+    aria-hidden="true"
+    data-rail-tick
+  ></span>
+  <span class="home-rail__pointer" aria-hidden="true" data-rail-pointer><span class="home-rail__needle"></span></span>
+</nav>
+
+<script>
+  import '../../scripts/home-rail.js';
+</script>
+
+<style is:global>
+  /* Home rail --------------------------------------------------- */
+  @keyframes home-rail-clip-in {
+    from { transform: translate3d(-110%, 0, 0); }
+    to { transform: none; }
+  }
+
+  @keyframes home-rail-text-in {
+    from { transform: translate3d(110%, 0, 0); }
+    to { transform: none; }
+  }
+
+  @keyframes home-rail-clip-out {
+    from { transform: none; }
+    to { transform: translate3d(110%, 0, 0); }
+  }
+
+  @keyframes home-rail-text-out {
+    from { transform: none; }
+    to { transform: translate3d(-110%, 0, 0); }
+  }
+
+  .home-rail {
+    --rail-step: 6px;
+    --rail-inset: 18px;
+    --rail-reach: 18px;
+    --rail-gap: 6px;
+    --rail-fine: rgba(8, 36, 90, .34);
+    --rail-half: rgba(8, 36, 90, .5);
+    --rail-long: rgba(8, 36, 90, .78);
+    --rail-ink: var(--color-ink-900);
+    --rail-ink-soft: var(--color-ink-500);
+    --rail-accent: var(--color-brand);
+    --rail-plate: var(--color-ink-900);
+    --rail-plate-ink: var(--color-white);
+    position: absolute;
+    top: calc(50vh - var(--rail-step) * 30);
+    left: var(--rail-inset);
+    z-index: 80;
+    display: none;
+    width: var(--rail-reach);
+    height: calc(var(--rail-step) * 60);
+    pointer-events: none;
+  }
+
+  .has-motion .home-rail,
+  .home-rail.is-live {
+    position: fixed;
+    top: calc(50% - var(--rail-step) * 30);
+  }
+
+  /* Shown only where the page leaves a free margin on the left and a mouse is in use */
+  @media (min-width: 1361px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+    .home-rail {
+      display: block;
+    }
+  }
+
+  @media (max-height: 799px) {
+    .home-rail {
+      --rail-step: 5px;
+    }
+  }
+
+  @media (min-height: 1000px) {
+    .home-rail {
+      --rail-step: 7px;
+    }
+  }
+
+  .home-rail[data-rail-fit="none"] {
+    display: none;
+  }
+
+  html:not(.has-motion) .home-rail.is-live:not(.is-shown) {
+    visibility: hidden;
+  }
+
+  /* Over a dark section each part takes the light set on its own */
+  .home-rail .is-inverse {
+    --rail-fine: rgba(255, 255, 255, .5);
+    --rail-half: rgba(255, 255, 255, .64);
+    --rail-long: rgba(255, 255, 255, .88);
+    --rail-ink: var(--color-white);
+    --rail-ink-soft: rgba(255, 255, 255, .8);
+    --rail-accent: var(--color-white);
+    --rail-plate: var(--color-white);
+    --rail-plate-ink: var(--color-ink-900);
+  }
+
+  .home-rail__item {
+    position: absolute;
+    top: calc(var(--rail-row) * var(--rail-step) * 10);
+    left: 0;
+  }
+
+  /* Home rail: ticks. Lines are borders, so every tick keeps the same weight at any zoom. */
+  .home-rail__tick {
+    position: absolute;
+    top: calc(var(--rail-notch, 0) * var(--rail-step));
+    left: 0;
+    width: 6px;
+    height: 0;
+    color: var(--rail-fine);
+    transform-origin: 0 50%;
+  }
+
+  .home-rail__tick::before,
+  .home-rail__tick--long::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border-top: 1px solid currentColor;
+    transform-origin: 0 50%;
+    content: "";
+  }
+
+  .home-rail__tick--half {
+    width: 10px;
+    color: var(--rail-half);
+  }
+
+  .home-rail__tick--long,
+  .home-rail__tick--end {
+    width: 14px;
+    color: var(--rail-long);
+  }
+
+  .home-rail__link .home-rail__tick {
+    top: 14px;
+    left: 12px;
+  }
+
+  .home-rail__link:hover .home-rail__tick::before,
+  .home-rail__link:focus-visible .home-rail__tick::before {
+    transform: scaleX(1.3);
+  }
+
+  /* The current tick: a heavier bar drawn over the long tick out to the full reach */
+  .home-rail__tick--long::after {
+    top: -1px;
+    width: var(--rail-reach);
+    border-top: 2px solid var(--rail-accent);
+    transform: scaleX(0);
+  }
+
+  .home-rail__link.is-current .home-rail__tick--long::after {
+    transform: none;
+  }
+
+  /* Home rail: links and labels */
+  .home-rail__link {
+    position: absolute;
+    top: -14px;
+    left: -12px;
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px 0 calc(12px + var(--rail-reach) + var(--rail-gap));
+    border-radius: var(--radius-pill);
+    color: var(--rail-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+
+  .home-rail__link:focus-visible {
+    outline: 2px solid var(--rail-accent);
+    outline-offset: 0;
+  }
+
+  .home-rail__label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    line-height: 1;
+  }
+
+  .home-rail__clip {
+    display: block;
+    overflow: hidden;
+  }
+
+  .home-rail__clip > span {
+    display: block;
+    padding: 3px 0;
+  }
+
+  .home-rail__clip--index {
+    color: var(--rail-ink-soft);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .02em;
+  }
+
+  .home-rail__link.is-current .home-rail__clip--index,
+  .home-rail__link:hover .home-rail__clip--index,
+  .home-rail__link:focus-visible .home-rail__clip--index {
+    color: var(--rail-ink);
+  }
+
+  /* In a narrow margin the name waits off the scale and opens on a plate when its tick is pointed at */
+  .home-rail__clip--name {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 7px);
+    margin-top: -12px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    opacity: 0;
+  }
+
+  .home-rail__clip--name > span {
+    padding: 6px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--rail-plate);
+    color: var(--rail-plate-ink);
+  }
+
+  .home-rail__link:hover .home-rail__clip--name,
+  .home-rail__link:focus-visible .home-rail__clip--name,
+  .has-motion .home-rail__clip--name {
+    opacity: 1;
+  }
+
+  /* With room beside the scale the name sits in line as plain text */
+  @media (min-width: 1520px) {
+    .home-rail:not([data-rail-fit="compact"]) {
+      --rail-inset: 28px;
+      --rail-reach: 24px;
+      --rail-gap: 10px;
+    }
+
+    .home-rail:not([data-rail-fit="compact"]) .home-rail__clip--name {
+      position: static;
+      margin-top: 0;
+      color: var(--rail-ink-soft);
+      font-weight: 400;
+      letter-spacing: .01em;
+      opacity: 1;
+    }
+
+    .home-rail:not([data-rail-fit="compact"]) .home-rail__clip--name > span {
+      padding: 3px 0;
+      border-radius: 0;
+      background: none;
+      color: inherit;
+    }
+  }
+
+  /* Home rail: pointer */
+  .home-rail__pointer {
+    position: absolute;
+    top: 0;
+    left: -11px;
+    display: none;
+    width: 7px;
+    height: 0;
+    color: var(--rail-accent);
+    will-change: transform;
+  }
+
+  .home-rail__needle {
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: 7px;
+    height: 8px;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
+  }
+
+  /* Home rail: motion. A tone change is a short turn of colour. When a section sets the tone itself,
+     the script gives each part a longer --rail-wait than the one above, so the change runs down the scale. */
+  .has-motion .home-rail__pointer {
+    display: block;
+  }
+
+  .has-motion .home-rail__tick,
+  .has-motion .home-rail__clip,
+  .has-motion .home-rail__pointer {
+    transition: color .32s var(--ease-soft) var(--rail-wait, 0s);
+  }
+
+  .has-motion .home-rail__clip--name > span {
+    transition:
+      background-color .32s var(--ease-soft) var(--rail-wait, 0s),
+      color .32s var(--ease-soft) var(--rail-wait, 0s);
+  }
+
+  /* Ticks draw in from the top and withdraw from the bottom */
+  .has-motion .home-rail__tick::before {
+    transform: scaleX(0);
+    transition: transform .4s var(--ease-inout) calc((60 - var(--rail-order)) * 4ms);
+  }
+
+  .has-motion .home-rail.is-shown .home-rail__tick::before {
+    transform: none;
+    transition: transform .7s var(--ease-expo) calc(var(--rail-order) * 12ms);
+  }
+
+  .has-motion .home-rail.is-drawn .home-rail__tick::before {
+    transition: transform .4s var(--ease-out);
+  }
+
+  .has-motion .home-rail.is-drawn .home-rail__link:hover .home-rail__tick::before,
+  .has-motion .home-rail.is-drawn .home-rail__link:focus-visible .home-rail__tick::before {
+    transform: scaleX(1.3);
+  }
+
+  .has-motion .home-rail__tick--long::after {
+    transition:
+      transform .3s var(--ease-inout),
+      border-color .32s var(--ease-soft) var(--rail-wait, 0s);
+  }
+
+  .has-motion .home-rail:not(.is-shown) .home-rail__tick--long::after {
+    transform: scaleX(0);
+  }
+
+  .has-motion .home-rail.is-shown .home-rail__link.is-current .home-rail__tick--long::after {
+    transition:
+      transform .6s var(--ease-expo) .1s,
+      border-color .32s var(--ease-soft) var(--rail-wait, 0s);
+  }
+
+  .has-motion .home-rail:not(.is-shown) .home-rail__link {
+    pointer-events: none;
+  }
+
+  .has-motion .home-rail__needle {
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+    transition:
+      opacity .25s var(--ease-soft),
+      transform .3s var(--ease-inout);
+  }
+
+  .has-motion .home-rail.is-shown .home-rail__needle {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity .3s var(--ease-soft) .55s,
+      transform .7s var(--ease-expo) .55s;
+  }
+
+  .has-motion .home-rail.is-drawn .home-rail__needle {
+    transition-delay: 0s;
+  }
+
+  /* Labels wipe in from the tick in reading order and leave the same way. The clip and its text move
+     in opposite directions, so the text stays put while the edge travels. */
+  .has-motion .home-rail__clip {
+    transform: translate3d(-110%, 0, 0);
+  }
+
+  .has-motion .home-rail__clip > span {
+    transform: translate3d(110%, 0, 0);
+  }
+
+  .has-motion .home-rail__clip.is-on {
+    transform: none;
+    animation: home-rail-clip-in .55s var(--ease-out) .04s both;
+  }
+
+  .has-motion .home-rail__clip.is-on > span {
+    transform: none;
+    animation: home-rail-text-in .55s var(--ease-out) .04s both;
+  }
+
+  .has-motion .home-rail__clip--name.is-on,
+  .has-motion .home-rail__clip--name.is-on > span {
+    animation-duration: .7s;
+    animation-delay: .14s;
+  }
+
+  .has-motion .home-rail__clip.is-out {
+    animation: home-rail-clip-out .3s var(--ease-inout) both;
+  }
+
+  .has-motion .home-rail__clip.is-out > span {
+    animation: home-rail-text-out .3s var(--ease-inout) both;
+  }
+
+  .has-motion .home-rail__clip--name.is-out,
+  .has-motion .home-rail__clip--name.is-out > span {
+    animation-delay: .05s;
+  }
+</style>

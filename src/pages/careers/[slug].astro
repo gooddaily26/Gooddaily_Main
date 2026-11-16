@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { seoTemplates } from '../../seo.config';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import ArrowIcon from '../../components/ArrowIcon.astro';
+import Button from '../../components/Button.astro';
 import SubpageSidebar from '../../components/SubpageSidebar.astro';
 import { SITE, CONTACT } from '../../consts';
 
@@ -29,31 +31,59 @@ const fmt = (d: Date) => d.toLocaleDateString('ko-KR', { year: 'numeric', month:
 ---
 <BaseLayout title={seoTemplates.career(job.data.title).title} description={seoTemplates.career(job.data.title).description}>
   <script type="application/ld+json" slot="jsonld" set:html={JSON.stringify(jobJsonLd)} />
-  <div class="page-board page-careers-detail">
-    <div class="container subpage-layout">
-      <SubpageSidebar />
-      <div class="subpage-main">
-      <Breadcrumb items={[
-        { name: '채용', href: '/careers/' },
-        { name: job.data.title },
-      ]} />
-      <article class="article article-board">
-        <header>
-          <h1>{job.data.title}</h1>
-          <p class="meta">
-            {job.data.employmentType && <span>{job.data.employmentType}</span>}
-            {job.data.location && <span>{job.data.location}</span>}
-            <time datetime={job.data.pubDate.toISOString()}>{fmt(job.data.pubDate)}</time>
-          </p>
-        </header>
-        <div class="prose"><Content /></div>
-        <div class="apply">
-          <a class="btn btn-primary" href={CONTACT.phoneHref}>전화 지원 문의</a>
-          <a class="btn btn-kakao" href={CONTACT.kakaoChannel} target="_blank" rel="noopener">카카오톡 문의</a>
+  <div class="page-board page-careers-detail subpage subpage--article">
+    <SubpageSidebar />
+    <article class="article article-board">
+      <!-- Careers hero -->
+      <header class="subpage-hero subpage-hero--article article__header" data-subpage-hero data-ambient>
+        <div class="subpage-hero__sky" aria-hidden="true">
+          <span class="subpage-hero__word" data-subpage-word><span>CAREERS</span></span>
+          <span class="subpage-hero__cloud subpage-hero__cloud--left" data-subpage-cloud="left">
+            <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+          </span>
+          <span class="subpage-hero__cloud subpage-hero__cloud--right" data-subpage-cloud="right">
+            <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+          </span>
         </div>
-        <p class="back"><a href="/careers/">← 채용 목록</a></p>
-      </article>
+        <div class="container article__container subpage-hero__inner">
+          <Breadcrumb items={[
+            { name: '채용', href: '/careers/' },
+            { name: job.data.title },
+          ]} />
+        </div>
+      </header>
+
+      <!-- Careers document -->
+      <div class="container article__container article__container--sheet">
+        <div class="article-sheet board-doc">
+          <div class="board-doc__head">
+            <p class="board-doc__meta">
+              <strong class:list={['board-status', job.data.open ? 'board-status--open' : 'board-status--closed']}>{job.data.open ? '모집중' : '마감'}</strong>
+              {job.data.employmentType && <span class="board-doc__label board-doc__label--plain">{job.data.employmentType}</span>}
+              {job.data.location && <span class="board-doc__label board-doc__label--plain">{job.data.location}</span>}
+              <time datetime={job.data.pubDate.toISOString()}>{fmt(job.data.pubDate)}</time>
+            </p>
+            <h1 class="board-doc__title">{job.data.title}</h1>
+          </div>
+
+          <div class="prose"><Content /></div>
+          {job.data.open ? (
+            <div class="apply">
+              <Button href={CONTACT.phoneHref} label="전화 지원 문의" />
+              <Button href={CONTACT.kakaoChannel} label="카카오톡 문의" variant="kakao" external />
+            </div>
+          ) : (
+            <p class="apply apply--closed">모집이 마감된 공고입니다.</p>
+          )}
+          <p class="board-doc__foot">
+            <a class="board-doc__list" href="/careers/"><ArrowIcon /><span>목록으로</span></a>
+          </p>
+        </div>
       </div>
-    </div>
+    </article>
   </div>
+
+  <script>
+    import '../../scripts/subpage.js';
+  </script>
 </BaseLayout>

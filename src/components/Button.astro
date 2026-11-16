@@ -1,0 +1,32 @@
+---
+import ArrowIcon from './ArrowIcon.astro';
+
+interface Props {
+  href: string;
+  label: string;
+  variant?: 'primary' | 'glass' | 'soft' | 'kakao' | 'light';
+  size?: 'small';
+  external?: boolean;
+  arrow?: boolean;
+  ariaLabel?: string;
+  class?: string;
+}
+
+const { href, label, variant = 'primary', size, external = false, arrow = true, ariaLabel, class: className } = Astro.props;
+---
+
+<a
+  class:list={[
+    'common-button',
+    `common-button--${variant}`,
+    size && `common-button--${size}`,
+    className,
+  ]}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+  aria-label={ariaLabel}
+>
+  <span class="common-button__label" data-label={label}><span>{label}</span></span>
+  {arrow && <ArrowIcon />}
+</a>

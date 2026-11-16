@@ -1,0 +1,675 @@
+---
+// Home partners: a curved wall of drifting logo tiles that turn over to a name, with a static grid fallback.
+interface Partner {
+  name: string;
+  file: string;
+  width: number;
+  height: number;
+  tone: 'white' | 'blue' | 'deep' | 'gray';
+}
+
+const imageBase = '/images/partners/platforms/';
+
+const partners: Record<string, Partner> = {
+  naver: { name: '네이버', file: 'naver_symbol.svg', width: 100, height: 100, tone: 'white' },
+  google: { name: '구글', file: 'google_symbol.svg', width: 24, height: 24, tone: 'white' },
+  shinsegae: { name: '신세계 상품권', file: 'shinsegae_symbol.svg', width: 42, height: 42, tone: 'white' },
+  lotte: { name: '롯데 상품권', file: 'lotte.svg', width: 221, height: 43, tone: 'gray' },
+  cultureland: { name: '컬쳐랜드', file: 'cultureland.webp', width: 256, height: 256, tone: 'deep' },
+  happymoney: { name: '해피머니', file: 'happymoney.png', width: 122, height: 160, tone: 'white' },
+  kakaotalk: { name: '카카오톡', file: 'kakaotalk.svg', width: 24, height: 24, tone: 'blue' },
+  meta: { name: 'Meta', file: 'meta.webp', width: 330, height: 220, tone: 'deep' },
+  googleads: { name: '구글 광고', file: 'googleads.webp', width: 250, height: 312, tone: 'blue' },
+  samsungpay: { name: '삼성페이', file: 'samsungpay_square.webp', width: 186, height: 186, tone: 'white' },
+  marina: { name: '마리나', file: 'marina_symbol.png', width: 121, height: 79, tone: 'gray' },
+  pple: { name: '페이플', file: 'pple_square.png', width: 240, height: 240, tone: 'white' },
+};
+
+// Four partners per column, light and coloured tiles alternating. The first three columns hold
+// all twelve partners. The last two mirror the second and first, starting half a set later, and
+// each mirrored pair drifts in step, so a repeated logo stays two tiles away from its twin.
+const columns = [
+  ['naver', 'kakaotalk', 'happymoney', 'marina'],
+  ['google', 'cultureland', 'pple', 'lotte'],
+  ['shinsegae', 'googleads', 'samsungpay', 'meta'],
+  ['pple', 'lotte', 'google', 'cultureland'],
+  ['happymoney', 'marina', 'naver', 'kakaotalk'],
+];
+
+// Each track holds three copies of its set, enough to cover the stage through a whole loop.
+const copies = [0, 1, 2];
+
+// The moving wall is decoration. Keyboard and assistive technology get one flat stop per partner,
+// taken from the first three columns, which the script ties to the matching tile.
+const stops = columns.slice(0, 3).flatMap((column, columnIndex) => column.map((id) => ({ id, columnIndex })));
+
+const gridOrder = [
+  'naver', 'kakaotalk', 'google', 'cultureland', 'shinsegae', 'lotte',
+  'happymoney', 'googleads', 'samsungpay', 'meta', 'pple', 'marina',
+];
+---
+
+<section class="section home-partners" aria-labelledby="home-partners-title">
+  <div class="container">
+    <div class="common-section-header">
+      <p class="common-label" data-reveal="up">Partners</p>
+      <h2 class="common-title" id="home-partners-title" data-reveal="title">함께하는 곳</h2>
+      <p class="common-lead" data-reveal="up" data-reveal-delay="0.15">검색, 결제, 상품권, 운영 솔루션에서 굿데일리가 함께 다루는 주요 채널과 브랜드입니다.</p>
+    </div>
+
+    <ul class="sr-only home-partner-names">
+      {gridOrder.map((id) => <li>{partners[id].name}</li>)}
+    </ul>
+
+    <ul class="home-partner-grid" aria-hidden="true">
+      {gridOrder.map((id) => (
+        <li class="home-partner-tile" data-tone={partners[id].tone}>
+          <div class="home-partner-tile__face home-partner-tile__face--front">
+            <img
+              class="home-partner-logo"
+              src={`${imageBase}${partners[id].file}`}
+              alt=""
+              width={partners[id].width}
+              height={partners[id].height}
+              loading="lazy"
+              decoding="async"
+              data-logo={id}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="home-partner-stage">
+      <div class="home-partner-scene" aria-hidden="true">
+        <div class="home-partner-wall">
+          {columns.map((column) => (
+            <div class="home-partner-column">
+              <div class="home-partner-column__shift">
+                <ul class="home-partner-track">
+                  {copies.flatMap(() => column).map((id) => (
+                    <li class="home-partner-tile" data-tone={partners[id].tone} data-partner={id}>
+                      <div class="home-partner-tile__flip">
+                        <div class="home-partner-tile__face home-partner-tile__face--front">
+                          <img
+                            class="home-partner-logo"
+                            src={`${imageBase}${partners[id].file}`}
+                            alt=""
+                            width={partners[id].width}
+                            height={partners[id].height}
+                            loading="lazy"
+                            decoding="async"
+                            data-logo={id}
+                          />
+                        </div>
+                        <div class="home-partner-tile__face home-partner-tile__face--back">
+                          <strong class="home-partner-tile__name">{partners[id].name}</strong>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <ul class="home-partner-surface">
+        {stops.map((stop) => (
+          <li class="home-partner-surface__stop" tabindex="0" data-partner={stop.id} data-column={stop.columnIndex}>
+            <span class="sr-only">{partners[stop.id].name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/home-partners.js';
+</script>
+
+<style is:global>
+  /* Home partners ----------------------------------------------- */
+  .home-partners {
+    --home-partner-gap: 20px;
+    --home-partner-width: 920px;
+    --home-partner-columns: 5;
+    --home-partner-fit: .86;
+    --home-partner-turn: 9.5deg;
+    --home-partner-lens: 1.35;
+    --home-partner-depth: 18px;
+    --home-partner-rise: 26px;
+  }
+
+  /* Static grid: shown without motion */
+  .home-partner-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: var(--home-partner-gap);
+    width: min(100%, var(--home-partner-width));
+    margin: var(--space-8) auto 0;
+  }
+
+  .home-partner-grid .home-partner-tile {
+    grid-column: span 2;
+  }
+
+  .home-partner-grid .home-partner-tile:nth-child(11) {
+    grid-column: 4 / span 2;
+  }
+
+  /* Tile */
+  .home-partner-tile {
+    --home-partner-edge: #9ccbf5;
+    position: relative;
+    flex: none;
+    aspect-ratio: 1;
+    border-radius: var(--radius-lg);
+  }
+
+  .home-partner-tile[data-tone="blue"] {
+    --home-partner-edge: #0a4fc6;
+  }
+
+  .home-partner-tile[data-tone="deep"] {
+    --home-partner-edge: #0845b0;
+  }
+
+  .home-partner-tile[data-tone="gray"] {
+    --home-partner-edge: #c5cdd9;
+  }
+
+  .home-partner-tile__face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+  }
+
+  .home-partner-tile[data-tone="white"] .home-partner-tile__face--front,
+  .home-partner-tile:not([data-tone="white"]) .home-partner-tile__face--back {
+    background:
+      linear-gradient(150deg, rgba(255, 255, 255, 0) 36%, rgba(157, 211, 255, .34) 100%),
+      var(--color-blue-100);
+  }
+
+  .home-partner-tile[data-tone="blue"] .home-partner-tile__face--front {
+    background: linear-gradient(150deg, #1685f4, #0369e7);
+  }
+
+  .home-partner-tile[data-tone="deep"] .home-partner-tile__face--front {
+    background: linear-gradient(150deg, #0d5ed8, #0875f2);
+  }
+
+  .home-partner-tile[data-tone="gray"] .home-partner-tile__face--front {
+    background: linear-gradient(150deg, #f4f6f9, #e7ebf1);
+  }
+
+  /* Logo: widths tuned per file so every mark carries a similar optical weight */
+  .home-partner-logo {
+    width: var(--home-partner-logo-width, 44%);
+    max-width: none;
+    height: auto;
+  }
+
+  .home-partner-tile:is([data-tone="blue"], [data-tone="deep"]) .home-partner-logo {
+    filter: brightness(0) invert(1);
+  }
+
+  .home-partner-logo[data-logo="naver"] { --home-partner-logo-width: 33%; }
+  .home-partner-logo[data-logo="google"] { --home-partner-logo-width: 37%; }
+  .home-partner-logo[data-logo="shinsegae"] { --home-partner-logo-width: 43%; }
+  .home-partner-logo[data-logo="lotte"] { --home-partner-logo-width: 64%; }
+  .home-partner-logo[data-logo="cultureland"] { --home-partner-logo-width: 50%; }
+  .home-partner-logo[data-logo="happymoney"] { --home-partner-logo-width: 39%; }
+  .home-partner-logo[data-logo="kakaotalk"] { --home-partner-logo-width: 40%; }
+  .home-partner-logo[data-logo="meta"] { --home-partner-logo-width: 52%; }
+  .home-partner-logo[data-logo="googleads"] { --home-partner-logo-width: 40%; }
+  .home-partner-logo[data-logo="samsungpay"] { --home-partner-logo-width: 46%; }
+  .home-partner-logo[data-logo="marina"] { --home-partner-logo-width: 50%; }
+
+  .home-partner-logo[data-logo="pple"] {
+    --home-partner-logo-width: 43%;
+    border-radius: 23%;
+  }
+
+  /* Stage: the moving wall. It clips at the page edges so the forward columns keep their room.
+     The sizes it declares are worked out where they are used, against the stage width. */
+  .home-partner-stage {
+    --home-partner-span: min(var(--home-partner-width), 100cqw * var(--home-partner-fit));
+    --home-partner-size: calc((var(--home-partner-span) - var(--home-partner-gap) * (var(--home-partner-columns) - 1)) / var(--home-partner-columns));
+    --home-partner-pitch: calc(var(--home-partner-size) + var(--home-partner-gap));
+    --home-partner-radius: calc(var(--home-partner-pitch) / (2 * sin(var(--home-partner-turn) / 2)));
+    position: relative;
+    display: none;
+    margin: var(--space-8) calc(var(--gutter) * -1) 0;
+    overflow: hidden;
+    overflow: clip;
+    container-type: inline-size;
+  }
+
+  .home-partner-stage::before,
+  .home-partner-stage::after {
+    position: absolute;
+    right: 0;
+    left: 0;
+    z-index: 2;
+    height: 19%;
+    pointer-events: none;
+    content: "";
+  }
+
+  .home-partner-stage::before {
+    top: 0;
+    background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, .92) 16%, rgba(255, 255, 255, .64) 42%, rgba(255, 255, 255, .24) 72%, rgba(255, 255, 255, 0) 100%);
+  }
+
+  .home-partner-stage::after {
+    bottom: 0;
+    background: linear-gradient(0deg, #fff 0%, rgba(255, 255, 255, .92) 16%, rgba(255, 255, 255, .64) 42%, rgba(255, 255, 255, .24) 72%, rgba(255, 255, 255, 0) 100%);
+  }
+
+  /* Scene: the wall is sized from the stage width, and the viewing distance follows it.
+     The columns sit on a circle whose radius puts neighbouring columns one pitch apart. */
+  .home-partner-scene {
+    display: flex;
+    justify-content: center;
+    height: calc(var(--home-partner-pitch) * 3.4);
+    perspective: calc(var(--home-partner-span) * var(--home-partner-lens));
+  }
+
+  .home-partner-wall {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(var(--home-partner-columns), minmax(0, 1fr));
+    column-gap: var(--home-partner-gap);
+    width: var(--home-partner-span);
+    transform-style: preserve-3d;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  /* Surface: a flat sheet over the wall that takes the pointer; the script works out the tile beneath it.
+     Its keyboard stops rest on the centre line of their column, where the script brings the matching tile. */
+  .home-partner-surface {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  .home-partner-surface__stop {
+    --home-partner-slot: 0;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--home-partner-size);
+    height: var(--home-partner-size);
+    margin: calc(var(--home-partner-size) / -2) 0 0 calc(var(--home-partner-size) / -2 + var(--home-partner-slot) * var(--home-partner-pitch));
+    border-radius: var(--radius-lg);
+    pointer-events: none;
+  }
+
+  .home-partner-surface__stop[data-column="0"] {
+    --home-partner-slot: -2;
+  }
+
+  .home-partner-surface__stop[data-column="1"] {
+    --home-partner-slot: -1;
+  }
+
+  /* Column: moved from its flat grid cell onto the arc and turned to face the centre */
+  .home-partner-column {
+    --home-partner-slot: 0;
+    --home-partner-order: 0;
+    --home-partner-enter: -48px;
+    --home-partner-angle: calc(var(--home-partner-slot) * var(--home-partner-turn));
+    --home-partner-seat:
+      translate3d(
+        calc(var(--home-partner-radius) * sin(var(--home-partner-angle)) - var(--home-partner-slot) * var(--home-partner-pitch)),
+        0,
+        calc(var(--home-partner-radius) * (1 - cos(var(--home-partner-angle))))
+      )
+      rotateY(calc(var(--home-partner-angle) * -1));
+    position: relative;
+    min-width: 0;
+    transform: var(--home-partner-seat);
+    transform-style: preserve-3d;
+  }
+
+  .home-partner-column:nth-child(even) {
+    --home-partner-enter: 48px;
+  }
+
+  .home-partner-column:nth-child(1) {
+    --home-partner-slot: -2;
+    --home-partner-order: 2;
+    --home-partner-shade: .12;
+  }
+
+  .home-partner-column:nth-child(2) {
+    --home-partner-slot: -1;
+    --home-partner-order: 1;
+    --home-partner-shade: .05;
+  }
+
+  .home-partner-column:nth-child(4) {
+    --home-partner-slot: 1;
+    --home-partner-order: 1;
+    --home-partner-shade: .05;
+    --home-partner-shade-side: 270deg;
+    --home-partner-turnover: -180deg;
+  }
+
+  .home-partner-column:nth-child(5) {
+    --home-partner-slot: 2;
+    --home-partner-order: 2;
+    --home-partner-shade: .12;
+    --home-partner-shade-side: 270deg;
+    --home-partner-turnover: -180deg;
+  }
+
+  .home-partner-column__shift {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .home-partner-track {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--home-partner-gap);
+    transform: translate3d(0, calc(-100% / 3 + var(--home-partner-gap) / 6), 0);
+    transform-style: preserve-3d;
+    animation: home-partner-loop 28s linear infinite;
+    will-change: transform;
+  }
+
+  /* The track holds three sets of tiles; one loop travels a third of it plus a third of a gap, exactly one set */
+  @keyframes home-partner-loop {
+    from {
+      transform: translate3d(0, calc(-100% / 3 + var(--home-partner-gap) / 6), 0);
+    }
+
+    to {
+      transform: translate3d(0, calc(-200% / 3 - var(--home-partner-gap) / 6), 0);
+    }
+  }
+
+  /* Mirrored columns share a duration and a delay, which keeps their repeated logos half a loop apart.
+     The delays open the wall as a brick pattern: a tile on the centre line in the odd columns, a gap in the even ones. */
+  .home-partner-column:nth-child(odd) .home-partner-track {
+    animation-direction: reverse;
+  }
+
+  .home-partner-column:nth-child(1) .home-partner-track,
+  .home-partner-column:nth-child(5) .home-partner-track {
+    animation-delay: -3.5s;
+  }
+
+  .home-partner-column:nth-child(2) .home-partner-track,
+  .home-partner-column:nth-child(4) .home-partner-track {
+    animation-duration: 33s;
+    animation-delay: -8.25s;
+  }
+
+  .home-partner-column:nth-child(3) .home-partner-track {
+    animation-duration: 23s;
+    animation-delay: -8.625s;
+  }
+
+  .home-partner-stage.is-offscreen .home-partner-track {
+    animation-play-state: paused;
+  }
+
+  /* Tile body: a slab with the logo on the front, the name on the back and an edge plate behind each */
+  .home-partner-stage .home-partner-tile {
+    transform-style: preserve-3d;
+  }
+
+  .home-partner-tile__flip {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transform-origin: 50% 50% calc(var(--home-partner-depth) / -2);
+    transform-style: preserve-3d;
+    transition:
+      transform .7s cubic-bezier(.5, 0, .2, 1.2),
+      translate var(--dur-hover) var(--ease-out);
+  }
+
+  .home-partner-tile__flip::before,
+  .home-partner-tile__flip::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--home-partner-edge);
+    content: "";
+  }
+
+  .home-partner-tile__flip::before {
+    display: none;
+    transform: translateZ(-1.5px);
+  }
+
+  .home-partner-tile__flip::after {
+    transform: translateZ(calc(1.5px - var(--home-partner-depth)));
+  }
+
+  /* Where a browser paints the wall without real depth, the faces still lie over the edge plates */
+  .home-partner-stage .home-partner-tile__face {
+    z-index: 1;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  /* Shading: the faces turned furthest from the front take a flat tint that deepens toward their far edge.
+     It lies under the logo, which keeps its own colours. */
+  .home-partner-stage .home-partner-tile__face--front::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      var(--home-partner-shade-side, 90deg),
+      rgba(10, 80, 190, calc(var(--home-partner-shade, 0) * .25)),
+      rgba(10, 80, 190, var(--home-partner-shade, 0))
+    );
+    content: "";
+  }
+
+  .home-partner-stage .home-partner-logo {
+    position: relative;
+  }
+
+  /* Tile back */
+  .home-partner-tile__face--back {
+    padding: 14px;
+    background: var(--color-brand);
+    color: var(--color-white);
+    text-align: center;
+    visibility: hidden;
+    transform: translateZ(calc(var(--home-partner-depth) * -1)) rotateY(180deg);
+    transition: visibility 0s linear .255s;
+  }
+
+  .home-partner-tile:not([data-tone="white"]) .home-partner-tile__face--back {
+    color: var(--color-ink-900);
+  }
+
+  .home-partner-tile__name {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -.02em;
+  }
+
+  /* Turning over: the slab rotates about its own middle, through the side that faces the centre.
+     The near edge plate is only drawn while a tile is turned or turning. The back switches on and off
+     at the edge-on moment (36% of the curve), so the turn also reads right where back faces are not culled. */
+  .home-partner-tile.is-active .home-partner-tile__flip {
+    transform: rotateY(var(--home-partner-spin, 0deg));
+    translate: 0 0 var(--home-partner-lift, 0px);
+  }
+
+  .home-partner-tile.is-active .home-partner-tile__flip::before {
+    display: block;
+  }
+
+  .home-partner-tile.is-flipped {
+    --home-partner-spin: var(--home-partner-turnover, 180deg);
+  }
+
+  .home-partner-tile.is-flipped .home-partner-tile__face--back {
+    visibility: visible;
+  }
+
+  .home-partner-tile.is-resumed .home-partner-tile__face--back {
+    transition-delay: 0s;
+  }
+
+  .home-partner-tile.is-hovered,
+  .home-partner-tile.is-focused {
+    --home-partner-lift: var(--home-partner-rise);
+  }
+
+  /* Keyboard focus: the ring is drawn on the tile that is brought to the stop */
+  .home-partner-stage.is-armed .home-partner-surface__stop:focus-visible {
+    outline: none;
+  }
+
+  .home-partner-stage .home-partner-tile.is-focused {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 6px;
+  }
+
+  /* Entrance: the wall starts flat and set back, then the columns come forward and curl in from the centre outwards */
+  .home-partner-stage.is-armed .home-partner-column {
+    transform: translate3d(0, var(--home-partner-enter), calc(var(--home-partner-pitch) * -1)) rotateY(0deg);
+    transition: transform 1.3s var(--ease-expo) calc(var(--home-partner-order) * 110ms);
+  }
+
+  .home-partner-stage.is-armed.is-entered .home-partner-column {
+    transform: var(--home-partner-seat);
+  }
+
+  .home-partner-stage.is-armed .home-partner-tile__face--front,
+  .home-partner-stage.is-armed .home-partner-tile__flip::after {
+    opacity: 0;
+    transition: opacity .7s var(--ease-soft) calc(var(--home-partner-order) * 110ms);
+  }
+
+  .home-partner-stage.is-armed .home-partner-tile__flip::after {
+    transition-duration: .4s;
+    transition-delay: calc(var(--home-partner-order) * 110ms + .45s);
+  }
+
+  .home-partner-stage.is-armed.is-entered .home-partner-tile__face--front,
+  .home-partner-stage.is-armed.is-entered .home-partner-tile__flip::after {
+    opacity: 1;
+  }
+
+  /* The wall needs container units and trigonometry; without them the static grid stays */
+  @supports (width: 1cqw) and (width: calc(1px * sin(1deg))) {
+    .has-motion .home-partner-grid,
+    .has-motion .home-partner-names {
+      display: none;
+    }
+
+    .has-motion .home-partner-stage {
+      display: block;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .home-partners {
+      --home-partner-gap: 12px;
+      --home-partner-width: 480px;
+      --home-partner-columns: 3;
+      --home-partner-turn: 12deg;
+      --home-partner-depth: 12px;
+      --home-partner-rise: 16px;
+    }
+
+    .home-partner-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: var(--space-7);
+    }
+
+    .home-partner-grid .home-partner-tile,
+    .home-partner-grid .home-partner-tile:nth-child(11) {
+      grid-column: auto;
+    }
+
+    .home-partner-stage {
+      margin-top: var(--space-7);
+    }
+
+    .home-partner-column:nth-child(1) {
+      --home-partner-slot: -1;
+      --home-partner-order: 1;
+      --home-partner-shade: .08;
+    }
+
+    .home-partner-column:nth-child(2) {
+      --home-partner-slot: 0;
+      --home-partner-order: 0;
+      --home-partner-shade: 0;
+    }
+
+    .home-partner-column:nth-child(3) {
+      --home-partner-slot: 1;
+      --home-partner-order: 1;
+      --home-partner-shade: .08;
+      --home-partner-shade-side: 270deg;
+      --home-partner-turnover: -180deg;
+    }
+
+    .home-partner-column:nth-child(n + 4) {
+      display: none;
+    }
+
+    .home-partner-surface__stop[data-column="0"] {
+      --home-partner-slot: -1;
+    }
+
+    .home-partner-surface__stop[data-column="1"] {
+      --home-partner-slot: 0;
+    }
+
+    .home-partner-surface__stop[data-column="2"] {
+      --home-partner-slot: 1;
+    }
+
+    .home-partner-tile__face--back {
+      padding: 8px;
+    }
+
+    .home-partner-tile__name {
+      font-size: clamp(13px, 3.7vw, 17px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .has-motion .home-partner-grid {
+      display: grid;
+    }
+
+    .has-motion .home-partner-names {
+      display: block;
+    }
+
+    .has-motion .home-partner-stage {
+      display: none;
+    }
+  }
+</style>

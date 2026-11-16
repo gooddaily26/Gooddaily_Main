@@ -1,40 +1,220 @@
 ---
-import { CONTACT, SERVICES_ORDERED, UTIL_NAV } from '../consts';
+// Sub page side menu: home, the services and the company pages.
+import { SERVICES_ORDERED, UTIL_NAV } from '../consts';
 
 const pathname = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const navGroups = [
   { label: 'Service', items: SERVICES_ORDERED.map((service) => ({ label: service.name, href: `/${service.slug}/` })) },
   { label: 'Info', items: [{ label: '회사소개', href: '/about/' }, ...UTIL_NAV] },
 ];
-
-const isCurrent = (href: string) => {
-  const normalizedHref = href.endsWith('/') ? href : `${href}/`;
-  return pathname === normalizedHref || (normalizedHref !== '/' && pathname.startsWith(normalizedHref));
-};
+const isCurrent = (href: string) => pathname === href || pathname.startsWith(href);
 ---
 
-<aside class="subpage-sidebar" aria-label="Sub page navigation">
-  <a class="subpage-sidebar__brand" href="/">
-    <span>홈</span>
-  </a>
-  <nav class="subpage-sidebar__nav" aria-label="Sub page menu">
-    {navGroups.map((group) => (
-      <div class="subpage-sidebar__group">
-        <p>{group.label}</p>
-        <ul>
-          {group.items.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                <span>{item.label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
-  </nav>
-  <div class="subpage-sidebar__actions">
-    <a class="service-share-button common-button--kakao" href={CONTACT.kakaoChannel} target="_blank" rel="noopener">카카오톡 문의</a>
-    <a class="service-primary-button" href={CONTACT.phoneHref}>상담하기</a>
+<aside class="subpage-sidebar" aria-label="서브 메뉴">
+  <div class="subpage-sidebar__panel" data-intro="1">
+    <a class="subpage-sidebar__home" href="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-7.5Z" /></svg>
+      홈
+    </a>
+    <nav class="subpage-sidebar__nav" aria-label="서브 페이지 메뉴">
+      {navGroups.map((group) => (
+        <div class="subpage-sidebar__group">
+          <p>{group.label}</p>
+          <ul>
+            {group.items.map((item) => (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
   </div>
 </aside>
+
+<style is:global>
+  /* Sub page: side menu. Shown where the header shows its full menu; below that the header menu takes over. */
+  .subpage-sidebar {
+    --side-line: rgba(255, 255, 255, .22);
+    --side-ink: #ccd8ff;
+    --side-ink-strong: var(--color-white);
+    display: none;
+  }
+
+  @media (min-width: 1240px) {
+    /* The menu stands at the left edge of the window. Content keeps its centred column where the window is
+       wide enough for both, and otherwise starts beside the menu. */
+    .subpage {
+      --side-left: clamp(24px, 3vw, 64px);
+      --sub-side: 196px;
+      --sub-gap: 56px;
+      --sub-content-left: max(calc(var(--side-left) + var(--sub-side) + var(--sub-gap)), calc((100% - var(--container)) / 2));
+      --sub-fs-title: clamp(40px, 2.2vw + 18px, 52px);
+      --sub-fs-heading: clamp(30px, 1.5vw + 16px, 40px);
+    }
+
+    /* The right edge stays clear of the floating quick menu */
+    .subpage .container {
+      max-width: none;
+      padding-right: max(calc(var(--gutter) + 60px), calc((100% - var(--container)) / 2));
+      padding-left: var(--sub-content-left);
+    }
+
+    .subpage .article__container > * {
+      max-width: var(--article-width);
+      margin-right: auto;
+      margin-left: auto;
+    }
+
+    .subpage-hero--split:not(.subpage-hero--board) .subpage-hero__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, clamp(300px, 28vw, 400px));
+      gap: clamp(var(--space-5), 3vw, var(--space-7));
+    }
+
+    /* The narrower text column still holds both hero buttons on one line */
+    .subpage .subpage-hero__actions .common-button {
+      padding: 0 28px;
+    }
+
+    /* The menu has no backing, so nothing runs behind it: the left clouds go, and the outline words start
+       where the content does. Named under the page root so the rules hold whichever stylesheet loads last */
+    .subpage .subpage-hero__cloud--left,
+    .subpage .subpage-contact__cloud--left {
+      display: none;
+    }
+
+    .subpage .subpage-hero__word,
+    .subpage .subpage-ghost {
+      left: calc(var(--sub-content-left) - .04em);
+    }
+
+    /* The rail spans the page so the panel can stick all the way down and stop at its end */
+    .subpage-sidebar {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: block;
+      padding-left: var(--side-left);
+      pointer-events: none;
+    }
+
+    /* A column as tall as the window between equal margins, with the menu in its middle */
+    .subpage-sidebar__panel {
+      position: sticky;
+      top: calc(var(--header-offset) + var(--space-5));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: var(--sub-side);
+      height: calc(100vh - (var(--header-offset) + var(--space-5)) * 2);
+      padding-right: var(--space-5);
+      border-right: 1px solid var(--side-line);
+      pointer-events: auto;
+    }
+  }
+
+  .subpage-sidebar__home {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--side-line);
+    color: var(--side-ink-strong);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .subpage-sidebar__home svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  .subpage-sidebar__group {
+    padding-top: var(--space-6);
+  }
+
+  .subpage-sidebar__group p {
+    color: var(--side-ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+
+  .subpage-sidebar__group ul {
+    display: grid;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .subpage-sidebar__group a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    color: var(--side-ink);
+    font-size: 16px;
+    line-height: 1.25;
+    text-decoration: none;
+    transition:
+      color .25s var(--ease-soft),
+      padding-left .45s var(--ease-expo);
+  }
+
+  /* The current page is marked with a short bar that the link makes room for */
+  .subpage-sidebar__group a::before {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 3px;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 2px;
+    background: var(--side-ink-strong);
+    content: "";
+    transform: scaleY(0);
+    transition: transform .45s var(--ease-expo);
+  }
+
+  .subpage-sidebar__group a[aria-current="page"] {
+    padding-left: 12px;
+    color: var(--side-ink-strong);
+    font-weight: 600;
+  }
+
+  .subpage-sidebar__group a[aria-current="page"]::before {
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    .subpage-sidebar__group a:hover {
+      padding-left: 12px;
+      color: var(--side-ink-strong);
+    }
+
+    .subpage-sidebar__group a:hover::before {
+      transform: none;
+    }
+  }
+
+  /* Short windows: tighter rows so the whole menu still fits */
+  @media (max-height: 680px) {
+    .subpage-sidebar__group {
+      padding-top: var(--space-4);
+    }
+
+    .subpage-sidebar__group a {
+      min-height: 36px;
+    }
+  }
+</style>

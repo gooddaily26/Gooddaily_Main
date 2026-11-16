@@ -1,0 +1,754 @@
+---
+// Home services: four stations along a flight path, each with a cloud-seated object and live scene.
+import ArrowIcon from '../ArrowIcon.astro';
+import BrandIcon from './BrandIcon.astro';
+import Button from '../Button.astro';
+import ServiceScene from '../ServiceScene.astro';
+import { SERVICES_ORDERED } from '../../consts';
+
+const brandTags = {
+  terminal: 'POS&PAY',
+  voucher: 'VOUCHER',
+  marketing: 'MARKETING',
+  solution: 'SOLUTION',
+};
+const brandIcons = {
+  terminal: 'pay',
+  voucher: 'voucher',
+  marketing: 'marketing',
+  solution: 'solution',
+};
+const notes = {
+  terminal: 'PG 연동, 카드 단말기, 간편결제까지 사업장에 맞는 결제를 함께 살펴봅니다.',
+  voucher: '모바일 상품권 자동매입과 정산을 맡는 상품권 전문 브랜드입니다.',
+  marketing: '검색 광고와 채널 운영으로 고객 유입을 만드는 마케팅 전문 브랜드입니다.',
+  solution: '매입, 정산, 관리자 기능 등 운영 자동화에 필요한 솔루션을 만듭니다.',
+};
+const stations = SERVICES_ORDERED.map((service, index) => ({
+  service,
+  tag: brandTags[service.slug],
+  note: notes[service.slug],
+  side: index % 2 === 0 ? 'right' : 'left',
+}));
+---
+
+<section class="home-route" id="home-services" aria-labelledby="home-services-title" data-route>
+  <div class="container home-route__header" data-route-header>
+    <div class="common-section-header">
+      <p class="common-label" data-reveal="up">Services</p>
+      <h2 class="common-title" id="home-services-title" data-reveal="title">굿데일리가 제공하는 <span class="common-accent">4가지</span> 서비스</h2>
+      <p class="common-lead" data-reveal="up" data-reveal-delay="0.15">사업장 결제, 상품권 자동매입, 검색 마케팅, 업무 솔루션까지<br />지금 상황에 꼭 맞는 서비스를 제공합니다.</p>
+    </div>
+  </div>
+
+  <svg class="home-route__path" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-route-svg>
+    <defs>
+      <linearGradient class="home-route__fade home-route__fade--base" id="home-route-fade-base" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1" data-route-fade>
+        <stop offset="0"></stop>
+        <stop offset=".55" stop-opacity=".3"></stop>
+        <stop offset="1" stop-opacity="0"></stop>
+      </linearGradient>
+      <linearGradient class="home-route__fade home-route__fade--lit" id="home-route-fade-lit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1" data-route-fade>
+        <stop offset="0"></stop>
+        <stop offset=".55" stop-opacity=".3"></stop>
+        <stop offset="1" stop-opacity="0"></stop>
+      </linearGradient>
+      <filter id="home-route-soften" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="10"></feGaussianBlur>
+      </filter>
+      <mask id="home-route-mask" maskUnits="userSpaceOnUse" data-route-mask>
+        <rect fill="#fff" data-route-mask-field></rect>
+        <g fill="#000" filter="url(#home-route-soften)" data-route-mask-holes></g>
+      </mask>
+    </defs>
+    <g data-route-lines>
+      <path class="home-route__path-base" stroke="url(#home-route-fade-base)" data-route-base></path>
+      <path class="home-route__path-lit" stroke="url(#home-route-fade-lit)" data-route-lit></path>
+    </g>
+    <circle class="home-route__path-origin" r="5" data-route-origin></circle>
+  </svg>
+
+  <ol class="home-route__stations">
+    {stations.map(({ service, tag, note, side }) => (
+      <li
+        class:list={['home-route__station', `home-route__station--${side}`, `home-route__station--${service.slug}`]}
+        data-route-station
+        data-side={side}
+      >
+        <span class="home-route__word" aria-hidden="true"><span data-route-word>{tag}</span></span>
+        <span class="home-route__drift" aria-hidden="true" data-route-drift>
+          <img src="/images/home/hero-cloud-left.webp" alt="" width="880" height="1061" loading="lazy" decoding="async" />
+        </span>
+
+        <div class="home-route__anchor" aria-hidden="true" data-route-anchor>
+          <span class="home-route__tint"></span>
+          <div class="home-route__cluster" data-route-cluster>
+            <ServiceScene type={service.slug} variant="open">
+              <img
+                slot="back"
+                class="home-route__cloud home-route__cloud--back"
+                src="/images/home/hero-cloud-right.webp"
+                alt=""
+                width="880"
+                height="1061"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                slot="front"
+                class="home-route__cloud home-route__cloud--front"
+                src="/images/home/hero-cloud-right.webp"
+                alt=""
+                width="880"
+                height="1061"
+                loading="lazy"
+                decoding="async"
+              />
+            </ServiceScene>
+          </div>
+        </div>
+        <span class="home-route__node" aria-hidden="true" data-route-node><span class="home-route__node-core"></span></span>
+
+        <div class="container home-route__body">
+          <div class="home-route__text" data-route-text>
+            <p class="home-route__tag" data-reveal="up"><BrandIcon name={brandIcons[service.slug]} class="home-route__tag-icon" />{tag}</p>
+            <h3 class="home-route__name" data-reveal="title">{service.name}</h3>
+            <p class="home-route__tagline" data-reveal="up" data-reveal-delay="0.12">{service.tagline}</p>
+            <p class="home-route__note" data-reveal="up" data-reveal-delay="0.2">{note}</p>
+            <div class="home-route__links" data-reveal="up" data-reveal-delay="0.28">
+              <Button href={`/${service.slug}/`} label="자세히 보기" ariaLabel={`${service.name} 자세히 보기`} />
+              {service.sourceSite && (
+                <a class="common-link-arrow" href={service.sourceSite} target="_blank" rel="noopener">
+                  <span>사이트로 이동</span> <ArrowIcon />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <span class="home-route__butterfly" aria-hidden="true" data-route-butterfly>
+    <span class="home-hero-butterfly__frame home-hero-butterfly__frame--closed"></span>
+    <span class="home-hero-butterfly__frame home-hero-butterfly__frame--mid"></span>
+    <span class="home-hero-butterfly__frame home-hero-butterfly__frame--open"></span>
+  </span>
+</section>
+
+<script>
+  import '../../scripts/home-route.js';
+</script>
+
+<style is:global>
+  /* Home route */
+  @keyframes home-route-ripple {
+    from { opacity: .6; transform: scale(.2); }
+    to { opacity: 0; transform: scale(1); }
+  }
+
+  @keyframes home-route-billow-back {
+    from { translate: 0 0; }
+    to { translate: calc(var(--route-dir) * 1.6em) -.4em; }
+  }
+
+  @keyframes home-route-billow-front {
+    from { translate: 0 0; }
+    to { translate: calc(var(--route-dir) * -1em) .3em; }
+  }
+
+  .home-route {
+    --route-unit: clamp(11.5px, .97vw, 15px);
+    --route-cloud: 82vw;
+    --route-tint: 80vw;
+    --route-side: 72;
+    position: relative;
+    padding: var(--section-y) 0 var(--space-11);
+    overflow: hidden;
+    overflow: clip visible;
+    background: linear-gradient(180deg, var(--color-white) 0%, var(--color-sky-50) 9%, var(--color-blue-100) 30%, var(--color-blue-100) 88%, rgba(255, 255, 255, 0) 100%);
+  }
+
+  .home-route__header {
+    position: relative;
+    z-index: 3;
+  }
+
+  /* Flight path */
+  .home-route__path {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    transform: translateZ(0);
+  }
+
+  .home-route__path path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .home-route__fade--base stop {
+    stop-color: var(--color-blue-400);
+  }
+
+  .home-route__fade--lit stop {
+    stop-color: var(--color-brand);
+  }
+
+  .home-route__path-base {
+    stroke-width: 2;
+    stroke-dasharray: 2 10;
+    opacity: .6;
+  }
+
+  .home-route__path-lit {
+    stroke-width: 2.5;
+  }
+
+  .home-route__path-origin {
+    fill: var(--color-white);
+    stroke: var(--color-brand);
+    stroke-width: 2.5;
+  }
+
+  .home-route__butterfly {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    display: none;
+    width: 58px;
+    height: 58px;
+    margin: -29px 0 0 -29px;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .home-route.is-animated .home-route__butterfly {
+    display: block;
+    transition: opacity .3s var(--ease-soft);
+  }
+
+  .home-route__butterfly .home-hero-butterfly__frame {
+    transition:
+      scale .5s var(--ease-expo),
+      filter .25s var(--ease-soft);
+  }
+
+  /* Passing behind a block of text, the butterfly is out of sight until it comes out the other side */
+  .home-route__butterfly.is-behind .home-hero-butterfly__frame {
+    filter: opacity(0);
+  }
+
+  /* Landed in the flow dial below, the butterfly folds into its centre. The wings shrink rather than
+     the butterfly itself, whose transform carries its place on the page */
+  .home-route__butterfly.is-landed {
+    opacity: 0;
+  }
+
+  .home-route__butterfly.is-landed .home-hero-butterfly__frame {
+    scale: .3;
+  }
+
+  @keyframes home-route-wing-closed {
+    0%, 27.9%, 100% { opacity: 1; }
+    28%, 99.9% { opacity: 0; }
+  }
+
+  @keyframes home-route-wing-mid {
+    0%, 27.9%, 46%, 75.9%, 100% { opacity: 0; }
+    28%, 45.9%, 76%, 99.9% { opacity: 1; }
+  }
+
+  @keyframes home-route-wing-open {
+    0%, 45.9%, 76%, 100% { opacity: 0; }
+    46%, 75.9% { opacity: 1; }
+  }
+
+  .home-route__butterfly .home-hero-butterfly__frame--closed {
+    animation: home-route-wing-closed .52s linear infinite;
+  }
+
+  .home-route__butterfly .home-hero-butterfly__frame--mid {
+    animation: home-route-wing-mid .52s linear infinite;
+  }
+
+  .home-route__butterfly .home-hero-butterfly__frame--open {
+    animation: home-route-wing-open .52s linear infinite;
+  }
+
+  .home-route:not(.is-active) .home-hero-butterfly__frame {
+    animation-play-state: paused;
+  }
+
+  /* Stations */
+  .home-route__stations {
+    position: relative;
+    margin-top: var(--space-10);
+  }
+
+  .home-route__station {
+    --route-dir: 1;
+    --route-x: var(--route-side);
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(640px, 80vh, 880px);
+  }
+
+  .home-route__station--left {
+    --route-dir: -1;
+    --route-x: calc(100 - var(--route-side));
+  }
+
+  .home-route__body {
+    position: relative;
+    z-index: 3;
+  }
+
+  .home-route__text {
+    width: min(46%, 560px);
+  }
+
+  .home-route__station--left .home-route__text {
+    margin-left: auto;
+  }
+
+  .home-route__tag {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-blue-700);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .02em;
+  }
+
+  .home-route__tag-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .home-route__name {
+    margin-top: var(--space-4);
+    font-size: clamp(36px, 4.2vw, 64px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.035em;
+  }
+
+  .home-route__tagline {
+    max-width: 19em;
+    margin-top: var(--space-5);
+    color: var(--color-ink-900);
+    font-size: clamp(17px, 1.32vw, 20px);
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+
+  .home-route__note {
+    max-width: 28em;
+    margin-top: var(--space-4);
+    color: var(--color-ink-700);
+    line-height: 1.65;
+  }
+
+  .home-route__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-6);
+  }
+
+  /* Outline word */
+  .home-route__word {
+    position: absolute;
+    top: -.34em;
+    right: 0;
+    left: 0;
+    z-index: 0;
+    padding: 0 3vw;
+    font-family: var(--font-display);
+    font-size: var(--outline-word);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.03em;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .home-route__word > span {
+    display: inline-block;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(8, 104, 247, .2);
+  }
+
+  /* Drifting cloud over the outline word */
+  .home-route__drift {
+    position: absolute;
+    top: -22vw;
+    left: -6vw;
+    z-index: 2;
+    width: 48vw;
+    pointer-events: none;
+  }
+
+  .home-route__station--left .home-route__drift {
+    right: -6vw;
+    left: auto;
+  }
+
+  .home-route__drift img {
+    width: 100%;
+    max-width: none;
+  }
+
+  .home-route__station--left .home-route__drift img {
+    transform: scaleX(-1);
+  }
+
+  /* Cluster */
+  .home-route__anchor {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--route-x) * 1%);
+    width: 0;
+    height: 0;
+  }
+
+  .home-route__tint {
+    position: absolute;
+    top: calc(var(--route-tint) * -.44);
+    left: calc(var(--route-tint) * -.46);
+    z-index: 0;
+    width: var(--route-tint);
+    height: calc(var(--route-tint) * .92);
+    background: radial-gradient(
+      closest-side,
+      rgba(96, 172, 255, .66) 0%,
+      rgba(112, 182, 255, .58) 22%,
+      rgba(140, 200, 255, .38) 46%,
+      rgba(178, 220, 255, .16) 72%,
+      rgba(220, 240, 255, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .home-route__station--left .home-route__tint {
+    left: calc(var(--route-tint) * -.54);
+  }
+
+  /* Waypoint: the spot beside the object where the path passes */
+  .home-route__node {
+    --node-shift: -14.6em;
+    position: absolute;
+    top: 50%;
+    left: calc(var(--route-x) * 1% + var(--node-shift));
+    z-index: 3;
+    width: 0;
+    height: 0;
+    font-size: var(--route-unit);
+    pointer-events: none;
+  }
+
+  .home-route__station--voucher .home-route__node {
+    --node-shift: 14.4em;
+  }
+
+  .home-route__station--marketing .home-route__node {
+    --node-shift: -19.4em;
+  }
+
+  .home-route__station--solution .home-route__node {
+    --node-shift: 12.6em;
+  }
+
+  .home-route__node::before,
+  .home-route__node::after,
+  .home-route__node-core {
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .home-route__node::before {
+    top: -8px;
+    left: -8px;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-blue-300);
+    background: var(--color-white);
+    content: "";
+  }
+
+  .home-route__node::after {
+    top: -44px;
+    left: -44px;
+    width: 88px;
+    height: 88px;
+    border: 2px solid var(--color-brand);
+    content: "";
+    opacity: 0;
+  }
+
+  .home-route__node-core {
+    top: -4px;
+    left: -4px;
+    width: 8px;
+    height: 8px;
+    background: var(--color-brand);
+  }
+
+  .home-route.is-animated .home-route__node-core {
+    transform: scale(0);
+    transition: transform .5s var(--ease-pop);
+  }
+
+  .home-route.is-animated .home-route__station.is-passed .home-route__node-core {
+    transform: none;
+  }
+
+  .home-route.is-animated .home-route__station.is-passed .home-route__node::after {
+    animation: home-route-ripple 1.2s var(--ease-out) both;
+  }
+
+  .home-route__cluster {
+    position: absolute;
+    top: -20em;
+    left: -20em;
+    z-index: 2;
+    width: 40em;
+    height: 40em;
+    font-size: var(--route-unit);
+  }
+
+  .home-route__cloud {
+    position: absolute;
+    max-width: none;
+    height: auto;
+    pointer-events: none;
+  }
+
+  .home-route__cloud--back {
+    top: calc(25.8em - var(--route-cloud) * .756);
+    left: calc(20em - var(--route-cloud) * .614);
+    width: var(--route-cloud);
+  }
+
+  .home-route__cloud--front {
+    top: calc(27.8em - var(--route-cloud) * .794);
+    left: calc(18.4em - var(--route-cloud) * .645);
+    width: calc(var(--route-cloud) * 1.05);
+  }
+
+  .home-route__station--left .home-route__cloud {
+    transform: scaleX(-1);
+  }
+
+  .home-route__station--left .home-route__cloud--back {
+    right: calc(20em - var(--route-cloud) * .614);
+    left: auto;
+  }
+
+  .home-route__station--left .home-route__cloud--front {
+    right: calc(18.4em - var(--route-cloud) * .645);
+    left: auto;
+  }
+
+  .home-route__station.is-near .home-route__word > span,
+  .home-route__station.is-near .home-route__drift,
+  .home-route__station.is-near .home-route__cluster {
+    will-change: transform;
+  }
+
+  .home-route__station.is-near .home-route__tint,
+  .home-route__station.is-near .home-route__cloud,
+  .home-route__station.is-near .service-scene__object {
+    will-change: transform, opacity;
+  }
+
+  /* Wake: the cluster rises once the butterfly reaches the station */
+  .home-route.is-animated .home-route__tint,
+  .home-route.is-animated .home-route__cloud,
+  .home-route.is-animated .service-scene__object {
+    transition:
+      opacity .7s var(--ease-soft) var(--wake-delay, 0s),
+      scale 1s var(--ease-expo) var(--wake-delay, 0s),
+      translate 1.1s var(--ease-expo) var(--wake-delay, 0s);
+  }
+
+  .home-route.is-animated .home-route__tint {
+    transition-duration: 1.6s;
+  }
+
+  .home-route.is-animated .home-route__cloud--front {
+    --wake-delay: .08s;
+  }
+
+  .home-route.is-animated .service-scene__object {
+    --wake-delay: .12s;
+  }
+
+  .home-route.is-animated .home-route__station:not(.is-awake) .home-route__tint,
+  .home-route.is-animated .home-route__station:not(.is-awake) .home-route__cloud,
+  .home-route.is-animated .home-route__station:not(.is-awake) .service-scene__object {
+    opacity: .01;
+    transition-delay: 0s;
+  }
+
+  .home-route.is-animated .home-route__station:not(.is-awake) .home-route__cloud {
+    scale: .96;
+    translate: 0 4em;
+  }
+
+  .home-route.is-animated .home-route__station:not(.is-awake) .service-scene__object {
+    scale: .92;
+    translate: 0 3.4em;
+  }
+
+  .home-route.is-animated .service-scene__tile {
+    transition:
+      opacity .6s var(--ease-soft) var(--wake-delay, .55s),
+      scale .9s var(--ease-pop) var(--wake-delay, .55s);
+  }
+
+  .home-route.is-animated .service-scene__tile--b {
+    --wake-delay: .72s;
+  }
+
+  .home-route.is-animated .home-route__station:not(.is-awake) .service-scene__tile {
+    opacity: 0;
+    scale: .7;
+    transition-delay: 0s;
+  }
+
+  /* Ambient: clouds billow near the viewport while the station is awake */
+  .home-route.is-animated .home-route__station.is-near.is-awake .home-route__cloud--back {
+    animation: home-route-billow-back 9s ease-in-out 1.2s infinite alternate;
+  }
+
+  .home-route.is-animated .home-route__station.is-near.is-awake .home-route__cloud--front {
+    animation: home-route-billow-front 12s ease-in-out 1.2s infinite alternate;
+  }
+
+  /* Narrow desktop */
+  @media (max-width: 1100px) {
+    .home-route {
+      --route-unit: clamp(10.4px, 1.05vw, 12px);
+      --route-cloud: 90vw;
+      --route-side: 70;
+    }
+  }
+
+  /* Tablet and mobile: stacked stations beside a slim route track on the left */
+  @media (max-width: 959px) {
+    .home-route {
+      padding-bottom: var(--space-8);
+      --route-unit: clamp(8.6px, 2.3vw, 10.5px);
+      --route-cloud: 106vw;
+      --route-tint: 120vw;
+      --route-side: 66;
+      --route-track: 26px;
+      padding-bottom: var(--space-10);
+    }
+
+    .home-route__stations {
+      margin-top: 136px;
+    }
+
+    .home-route__station {
+      display: block;
+      min-height: 0;
+      padding: calc(var(--route-unit) * 37) 0 var(--space-9);
+    }
+
+    .home-route__anchor {
+      top: calc(var(--route-unit) * 19);
+    }
+
+    .home-route__station .home-route__node {
+      top: calc(37em + 10px);
+      left: var(--route-track);
+    }
+
+    .home-route__body {
+      padding-left: calc(var(--gutter) + 36px);
+    }
+
+    .home-route__text,
+    .home-route__station--left .home-route__text {
+      width: auto;
+      max-width: 560px;
+      margin-left: 0;
+    }
+
+    .home-route__word {
+      top: 0;
+    }
+
+    .home-route__drift {
+      top: -34vw;
+      left: -30vw;
+      width: 86vw;
+    }
+
+    .home-route__station--left .home-route__drift {
+      right: -30vw;
+    }
+
+    /* The butterfly follows the wave behind the text and pictures and comes out again in the open sky */
+    .home-route__butterfly {
+      z-index: 1;
+      width: 40px;
+      height: 40px;
+      margin: -20px 0 0 -20px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .home-route__tagline {
+      margin-top: var(--space-4);
+    }
+
+    .home-route__links {
+      margin-top: var(--space-5);
+    }
+  }
+
+  /* Mobile: cluster centred above the text, actions stacked clear of the floating button */
+  @media (max-width: 679px) {
+    .home-route__word {
+      display: none;
+    }
+
+    .home-route {
+      --route-cloud: 148vw;
+      --route-tint: 150vw;
+      --route-side: 50;
+      --route-track: 22px;
+    }
+
+    .home-route__tint,
+    .home-route__station--left .home-route__tint {
+      left: calc(var(--route-tint) * -.5);
+    }
+
+    .home-route__links {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+  }
+</style>

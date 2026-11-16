@@ -1,0 +1,830 @@
+---
+// Service scene: the service's 3D object afloat, with two small frosted tiles that show it at work.
+interface Props {
+  type: 'terminal' | 'voucher' | 'marketing' | 'solution';
+  variant?: 'panel' | 'open';
+}
+
+const { type, variant = 'panel' } = Astro.props;
+const isOpen = variant === 'open';
+
+const objects = {
+  terminal: { width: 363, height: 350 },
+  voucher: { width: 611, height: 350 },
+  marketing: { width: 397, height: 350 },
+  solution: { width: 385, height: 350 },
+};
+const object = objects[type];
+
+// Rolling values start and end on the same item, so the loop closes without a jump.
+const payments = ['23,000원', '12,000원', '8,500원', '23,000원'];
+const sales = ['43,500원', '12,000원', '20,500원', '43,500원'];
+const ranks = ['1위', '3위', '2위', '1위'];
+const links = ['연결됨', '연결 중', '연결됨'];
+const jobs = ['완료', '처리 중', '완료'];
+const voucherSteps = ['접수', '확인', '정산 완료'];
+const barHeights = [38, 54, 46, 70, 100];
+// Trend chart in a 100 x 60 box: the points the line passes through, left to right.
+const trendPoints = [[6, 47], [28, 41], [50, 31], [72, 23], [94, 9]];
+const trendLine = 'M6 47C14 45 20 43 28 41S42 35 50 31S64 26 72 23S86 15 94 9';
+const checkPath = 'm6.5 12.5 3.6 3.6 7.4-8';
+---
+
+<div
+  class:list={['service-scene', `service-scene--${type}`, isOpen && 'service-scene--open']}
+  data-scene
+  data-scene-managed={isOpen ? '' : undefined}
+  aria-hidden="true"
+>
+  <div class="service-scene__stage">
+    <slot name="back" />
+
+    <div class="service-scene__lift" data-scene-lift>
+      <img
+        class="service-scene__object"
+        src={`/images/home/object-marina-${type}.webp`}
+        alt=""
+        width={object.width}
+        height={object.height}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+
+    <slot name="front" />
+
+    <div class="service-scene__tiles" data-scene-lift style={`--object-ratio: ${object.width} / ${object.height}`}>
+      {type === 'terminal' && (
+        <>
+          <div class="service-scene__tile service-scene__tile--a">
+            <p class="service-scene__label">결제 승인</p>
+            <span class="service-scene__mark"><svg viewBox="0 0 24 24" focusable="false"><path d={checkPath} /></svg></span>
+            <p class="service-scene__value service-scene__roll"><span>{payments.map((item) => <span>{item}</span>)}</span></p>
+          </div>
+          <div class="service-scene__tile service-scene__tile--b">
+            <p class="service-scene__label">오늘 매출</p>
+            <div class="service-scene__bars">{barHeights.map((height) => <span style={`--bar: ${height}%`}></span>)}</div>
+            <p class="service-scene__value service-scene__roll service-scene__roll--late"><span>{sales.map((item) => <span>{item}</span>)}</span></p>
+          </div>
+        </>
+      )}
+
+      {type === 'voucher' && (
+        <>
+          <div class="service-scene__tile service-scene__tile--b">
+            <p class="service-scene__label">진행 단계</p>
+            <ol class="service-scene__steps">
+              {voucherSteps.map((step) => <li><span class="service-scene__dot"></span>{step}</li>)}
+            </ol>
+          </div>
+        </>
+      )}
+
+      {type === 'marketing' && (
+        <>
+          <div class="service-scene__tile service-scene__tile--a">
+            <p class="service-scene__label">검색 순위</p>
+            <p class="service-scene__value service-scene__value--large service-scene__roll service-scene__roll--late">
+              <span>{ranks.map((item) => <span>{item}</span>)}</span>
+            </p>
+            <p class="service-scene__note">우리 가게 <span class="service-scene__tag">광고</span></p>
+          </div>
+          <div class="service-scene__tile service-scene__tile--b">
+            <p class="service-scene__label">유입</p>
+            <div class="service-scene__chart">
+              <svg class="service-scene__chart-grid" viewBox="0 0 100 60" preserveAspectRatio="none" focusable="false">
+                <path d="M0 12H100M0 27H100M0 42H100" />
+                <path class="service-scene__chart-axis" d="M0 57H100M6 57v3M28 57v3M50 57v3M72 57v3M94 57v3" />
+              </svg>
+              <div class="service-scene__chart-plot">
+                <svg viewBox="0 0 100 60" preserveAspectRatio="none" focusable="false">
+                  <defs>
+                    <linearGradient id="service-scene-area" x1="0" y1="0" x2="0" y2="1">
+                      <stop class="service-scene__chart-stop" offset="0" stop-opacity=".36" />
+                      <stop class="service-scene__chart-stop" offset="1" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path class="service-scene__chart-area" d={`${trendLine} V57 H6 Z`} />
+                  <path class="service-scene__chart-line" d={trendLine} />
+                </svg>
+                {trendPoints.map(([x, y], index) => (
+                  <span
+                    class:list={['service-scene__chart-point', index === trendPoints.length - 1 && 'service-scene__chart-point--last']}
+                    style={`--x: ${x}; --y: ${y}`}
+                  ></span>
+                ))}
+              </div>
+              <span class="service-scene__chart-pulse" style={`--x: ${trendPoints[trendPoints.length - 1][0]}; --y: ${trendPoints[trendPoints.length - 1][1]}`}></span>
+            </div>
+            <p class="service-scene__note service-scene__note--strong">
+              <svg class="service-scene__rise" viewBox="0 0 24 24" focusable="false"><path d="M6.5 17.5 17 7M9 7h8v8" /></svg>
+              상승
+            </p>
+          </div>
+        </>
+      )}
+
+      {type === 'solution' && (
+        <>
+          <div class="service-scene__tile service-scene__tile--a">
+            <p class="service-scene__label">자동 정산</p>
+            <span class="service-scene__toggle"><span class="service-scene__toggle-on"></span><span class="service-scene__toggle-knob"></span></span>
+            <p class="service-scene__note">
+              API <span class="service-scene__roll service-scene__roll--switch"><span>{links.map((item) => <span>{item}</span>)}</span></span>
+            </p>
+          </div>
+          <div class="service-scene__tile service-scene__tile--b">
+            <p class="service-scene__label">정산 처리</p>
+            <svg class="service-scene__ring" viewBox="0 0 40 40" focusable="false">
+              <circle class="service-scene__ring-base" cx="20" cy="20" r="16" />
+              <circle class="service-scene__ring-fill" cx="20" cy="20" r="16" pathLength="1" />
+              <path class="service-scene__ring-check" d="m13.5 20.5 4.4 4.4 8.6-9.3" />
+            </svg>
+            <p class="service-scene__note service-scene__note--strong">
+              <span class="service-scene__roll service-scene__roll--done"><span>{jobs.map((item) => <span>{item}</span>)}</span></span>
+            </p>
+          </div>
+        </>
+      )}
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* Stage */
+  .service-scene {
+    --tile-bg: rgba(7, 48, 150, .36);
+    --tile-line: rgba(255, 255, 255, .3);
+    --tile-shadow: 0 .9em 2.2em rgba(3, 28, 102, .2);
+    --tile-ink: var(--color-white);
+    --tile-soft: rgba(255, 255, 255, .8);
+    --tile-accent: var(--color-white);
+    --tile-on-accent: var(--color-brand-deep);
+    --tile-faint: rgba(255, 255, 255, .3);
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
+  }
+
+  .service-scene--open {
+    --tile-bg: rgba(255, 255, 255, .64);
+    --tile-line: rgba(255, 255, 255, .96);
+    --tile-shadow: 0 .9em 2.2em rgba(8, 60, 140, .12);
+    --tile-ink: var(--color-ink-900);
+    --tile-soft: var(--color-ink-500);
+    --tile-accent: var(--color-brand);
+    --tile-on-accent: var(--color-white);
+    --tile-faint: rgba(8, 104, 247, .22);
+  }
+
+  .service-scene__stage {
+    position: absolute;
+    inset: 0;
+    font-size: 14px;
+    font-size: 3.3cqw;
+  }
+
+  .service-scene--open .service-scene__stage {
+    font-size: 1em;
+  }
+
+  /* Object, placed by its centre; the tiles lie in a layer of the same box, in front of everything */
+  .service-scene__lift,
+  .service-scene__tiles {
+    position: absolute;
+    top: var(--object-y);
+    left: var(--object-x);
+    width: var(--object-w);
+    translate: -50% -50%;
+  }
+
+  .service-scene__tiles {
+    aspect-ratio: var(--object-ratio);
+    pointer-events: none;
+  }
+
+  .service-scene__object {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+
+  /* Service page hero */
+  .service-scene--terminal {
+    --object-x: 50%;
+    --object-y: 50%;
+    --object-w: 16em;
+  }
+
+  .service-scene--voucher {
+    --object-x: 50%;
+    --object-y: 50%;
+    --object-w: 21em;
+    --tile-reach: 6.2em;
+  }
+
+  .service-scene--marketing {
+    --object-x: 50%;
+    --object-y: 50%;
+    --object-w: 17em;
+  }
+
+  .service-scene--solution {
+    --object-x: 50%;
+    --object-y: 50%;
+    --object-w: 17em;
+  }
+
+  .service-scene__lift::after {
+    position: absolute;
+    top: 100%;
+    right: 14%;
+    left: 14%;
+    z-index: -1;
+    height: 2.4em;
+    margin-top: 1.4em;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(3, 30, 116, .34) 0%, rgba(3, 30, 116, .14) 55%, rgba(3, 30, 116, 0) 100%);
+    content: "";
+  }
+
+  /* Home route: the object rests in the middle of its cloud cluster */
+  .service-scene--open.service-scene--terminal {
+    --object-x: 19.4em;
+    --object-y: 21.6em;
+    --object-w: 17.6em;
+  }
+
+  .service-scene--open.service-scene--voucher {
+    --object-x: 20em;
+    --object-y: 22.6em;
+    --object-w: 22.6em;
+  }
+
+  .service-scene--open.service-scene--marketing {
+    --object-x: 20.6em;
+    --object-y: 21.8em;
+    --object-w: 18.4em;
+  }
+
+  .service-scene--open.service-scene--solution {
+    --object-x: 19.6em;
+    --object-y: 21.8em;
+    --object-w: 18.4em;
+  }
+
+  .service-scene--open .service-scene__lift::after {
+    content: none;
+  }
+
+  /* These tiles centre their content */
+  .service-scene--terminal .service-scene__tile,
+  .service-scene--marketing .service-scene__tile--a,
+  .service-scene--solution .service-scene__tile {
+    align-items: center;
+    text-align: center;
+  }
+
+  .service-scene--terminal .service-scene__bars {
+    align-self: stretch;
+  }
+
+
+  /* Tile: a small square of frosted glass over the edge of the object */
+  .service-scene__tile {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    width: 10em;
+    aspect-ratio: 1;
+    padding: 1.15em 1.2em 1.2em;
+    border: 1px solid var(--tile-line);
+    border-radius: 1.5em;
+    background: var(--tile-bg);
+    box-shadow: var(--tile-shadow);
+    color: var(--tile-ink);
+    font-size: max(1em, 10.5px);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+    text-align: left;
+    white-space: nowrap;
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+  }
+
+  .service-scene__tile--a {
+    top: -3.4em;
+    left: calc(100% - var(--tile-reach, 3.8em));
+  }
+
+  .service-scene__tile--b {
+    right: calc(100% - var(--tile-reach, 3.8em));
+    bottom: -2.8em;
+  }
+
+  .service-scene__tile :where(p, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .service-scene__label {
+    color: var(--tile-soft);
+    font-size: .96em;
+    font-weight: 500;
+  }
+
+  .service-scene__value {
+    margin-top: auto;
+    font-family: var(--font-display);
+    font-size: 1.42em;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .service-scene__value--large {
+    margin-top: .1em;
+    font-size: 2.7em;
+    line-height: 1.2;
+  }
+
+  .service-scene__note {
+    display: flex;
+    align-items: center;
+    gap: .45em;
+    margin-top: auto;
+    color: var(--tile-soft);
+    font-size: .96em;
+    line-height: 1.25;
+  }
+
+  .service-scene__note--strong {
+    color: var(--tile-ink);
+    font-weight: 600;
+  }
+
+  .service-scene__tag {
+    padding: .16em .5em;
+    border-radius: .5em;
+    background: var(--tile-accent);
+    color: var(--tile-on-accent);
+    font-size: .86em;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* Rolling text: a window one line high over a strip of lines */
+  .service-scene__roll {
+    display: block;
+    height: 1.25em;
+    overflow: hidden;
+    line-height: 1.25;
+  }
+
+  span.service-scene__roll {
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  .service-scene__roll > span,
+  .service-scene__roll > span > span {
+    display: block;
+  }
+
+  .service-scene__roll > span > span {
+    height: 1.25em;
+  }
+
+  /* Terminal */
+  .service-scene__mark {
+    display: grid;
+    place-items: center;
+    width: 2.5em;
+    height: 2.5em;
+    margin-top: .9em;
+    border-radius: 50%;
+    background: var(--tile-accent);
+    color: var(--tile-on-accent);
+  }
+
+  .service-scene__mark svg {
+    width: 62%;
+    height: 62%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .service-scene__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: .42em;
+    height: 3em;
+    margin-top: .8em;
+  }
+
+  .service-scene__bars span {
+    flex: 1 1 0;
+    height: var(--bar);
+    border-radius: .28em .28em .12em .12em;
+    background: var(--tile-faint);
+    transform-origin: 50% 100%;
+  }
+
+  .service-scene__bars span:last-child {
+    background: var(--tile-accent);
+  }
+
+  /* Voucher */
+  .service-scene__steps {
+    display: grid;
+    gap: .62em;
+    margin-top: auto;
+    font-weight: 600;
+  }
+
+  .service-scene__steps li {
+    display: flex;
+    align-items: center;
+    gap: .6em;
+  }
+
+  .service-scene__dot {
+    flex: 0 0 auto;
+    width: .82em;
+    height: .82em;
+    border-radius: 50%;
+    background: var(--tile-accent);
+  }
+
+  /* Marketing */
+  .service-scene__chart {
+    position: relative;
+    aspect-ratio: 100 / 60;
+    margin-top: auto;
+  }
+
+  .service-scene__chart svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .service-scene__chart path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .service-scene__chart-grid path {
+    stroke: var(--tile-faint);
+    stroke-width: 1px;
+    stroke-dasharray: 2 3;
+  }
+
+  .service-scene__chart-grid .service-scene__chart-axis {
+    stroke: var(--tile-soft);
+    stroke-dasharray: none;
+    opacity: .7;
+  }
+
+  .service-scene__chart-plot {
+    position: absolute;
+    inset: 0;
+  }
+
+  .service-scene__chart-stop {
+    stop-color: var(--tile-accent);
+  }
+
+  .service-scene__chart .service-scene__chart-area {
+    fill: url("#service-scene-area");
+  }
+
+  .service-scene__chart-line {
+    stroke: var(--tile-accent);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .service-scene__chart-point,
+  .service-scene__chart-pulse {
+    position: absolute;
+    top: calc(var(--y) / 60 * 100%);
+    left: calc(var(--x) * 1%);
+    border-radius: 50%;
+  }
+
+  .service-scene__chart-point {
+    width: .5em;
+    height: .5em;
+    margin: -.25em 0 0 -.25em;
+    border: .12em solid var(--tile-accent);
+    background: var(--tile-on-accent);
+  }
+
+  .service-scene__chart-point--last {
+    width: .7em;
+    height: .7em;
+    margin: -.35em 0 0 -.35em;
+    border: 0;
+    background: var(--tile-accent);
+  }
+
+  .service-scene__chart-pulse {
+    width: .7em;
+    height: .7em;
+    margin: -.35em 0 0 -.35em;
+    border: .1em solid var(--tile-accent);
+    opacity: 0;
+  }
+
+  .service-scene__chart + .service-scene__note {
+    margin-top: .75em;
+  }
+
+  .service-scene__rise {
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: var(--tile-accent);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Solution */
+  .service-scene__toggle {
+    position: relative;
+    display: block;
+    width: 3.5em;
+    height: 2.1em;
+    margin-top: .95em;
+    overflow: hidden;
+    border-radius: 1.05em;
+    background: var(--tile-faint);
+  }
+
+  .service-scene__toggle-on {
+    position: absolute;
+    inset: 0;
+    background: var(--tile-accent);
+  }
+
+  .service-scene__toggle-knob {
+    position: absolute;
+    top: .25em;
+    left: .25em;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 50%;
+    background: var(--tile-on-accent);
+    transform: translateX(1.4em);
+  }
+
+  .service-scene--open .service-scene__toggle-knob {
+    background: var(--color-white);
+  }
+
+  .service-scene__ring {
+    display: block;
+    width: 3.5em;
+    height: 3.5em;
+    margin-top: .8em;
+  }
+
+  .service-scene__ring circle,
+  .service-scene__ring path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .service-scene__ring-base {
+    stroke: var(--tile-faint);
+    stroke-width: 4;
+  }
+
+  .service-scene__ring-fill {
+    stroke: var(--tile-accent);
+    stroke-width: 4;
+    stroke-dasharray: 1;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+  }
+
+  .service-scene__ring-check {
+    stroke: var(--tile-accent);
+    stroke-width: 3.4;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  /* Motion */
+  @keyframes service-scene-float {
+    0%, 100% { transform: none; }
+    50% { transform: translate3d(0, -.8em, 0) rotate(1.2deg); }
+  }
+
+  @keyframes service-scene-shade {
+    0%, 100% { opacity: 1; transform: none; }
+    50% { opacity: .62; transform: scale(.84); }
+  }
+
+  @keyframes service-scene-bob {
+    0%, 100% { transform: none; }
+    50% { transform: translate3d(0, .5em, 0); }
+  }
+
+  @keyframes service-scene-roll {
+    0%, 24% { transform: none; }
+    32%, 56% { transform: translateY(-1.25em); }
+    64%, 88% { transform: translateY(-2.5em); }
+    96%, 100% { transform: translateY(-3.75em); }
+  }
+
+  @keyframes service-scene-roll-late {
+    0%, 6% { transform: none; }
+    13%, 30% { transform: translateY(-1.25em); }
+    37%, 54% { transform: translateY(-2.5em); }
+    62%, 100% { transform: translateY(-3.75em); }
+  }
+
+  @keyframes service-scene-roll-switch {
+    0%, 4% { transform: none; }
+    10%, 40% { transform: translateY(-1.25em); }
+    48%, 100% { transform: translateY(-2.5em); }
+  }
+
+  @keyframes service-scene-roll-done {
+    0%, 4% { transform: none; }
+    10%, 66% { transform: translateY(-1.25em); }
+    73%, 100% { transform: translateY(-2.5em); }
+  }
+
+  @keyframes service-scene-mark {
+    0%, 26%, 38%, 58%, 70%, 90%, 100% { transform: none; }
+    31%, 63%, 95% { transform: scale(1.2); }
+  }
+
+  @keyframes service-scene-bar {
+    0%, 56% { transform: scaleY(.3); }
+    66%, 100% { transform: none; }
+  }
+
+  @keyframes service-scene-line {
+    0% { opacity: 0; transform: translate3d(-.5em, 0, 0); }
+    7%, 88% { opacity: 1; transform: none; }
+    95%, 100% { opacity: 0; transform: none; }
+  }
+
+  @keyframes service-scene-step {
+    0%, 12% { opacity: .5; }
+    18%, 86% { opacity: 1; }
+    94%, 100% { opacity: .5; }
+  }
+
+  /* The plot is uncovered from the left, so line, area and points arrive together */
+  @keyframes service-scene-plot {
+    0%, 8% { opacity: 1; clip-path: inset(-20% 100% -20% -10%); }
+    46%, 90% { opacity: 1; clip-path: inset(-20% -10% -20% -10%); }
+    96%, 100% { opacity: 0; clip-path: inset(-20% -10% -20% -10%); }
+  }
+
+  @keyframes service-scene-pulse {
+    0%, 46% { opacity: 0; transform: none; }
+    47% { opacity: .8; transform: none; }
+    60% { opacity: 0; transform: scale(3); }
+    61% { opacity: 0; transform: none; }
+    64% { opacity: .8; transform: none; }
+    77%, 100% { opacity: 0; transform: scale(3); }
+  }
+
+  @keyframes service-scene-rise {
+    0%, 44%, 58%, 100% { transform: none; }
+    50% { transform: translate(.14em, -.14em); }
+  }
+
+  @keyframes service-scene-knob {
+    0%, 16% { transform: none; }
+    24%, 92% { transform: translateX(1.4em); }
+    98%, 100% { transform: none; }
+  }
+
+  @keyframes service-scene-on {
+    0%, 16% { opacity: 0; }
+    24%, 92% { opacity: 1; }
+    98%, 100% { opacity: 0; }
+  }
+
+  @keyframes service-scene-fill {
+    0%, 14% { opacity: 1; stroke-dashoffset: 1; }
+    66%, 90% { opacity: 1; stroke-dashoffset: 0; }
+    96% { opacity: 0; stroke-dashoffset: 0; }
+    100% { opacity: 0; stroke-dashoffset: 1; }
+  }
+
+  @keyframes service-scene-check {
+    0%, 66% { transform: scale(0); }
+    74%, 90% { transform: none; }
+    96%, 100% { transform: scale(0); }
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__object {
+    animation: service-scene-float 6.4s ease-in-out infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__lift::after {
+    animation: service-scene-shade 6.4s ease-in-out infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__tile--a {
+    animation: service-scene-bob 7.2s ease-in-out -2s infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__tile--b {
+    animation: service-scene-bob 8.4s ease-in-out -5s infinite reverse;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__roll > span {
+    animation: service-scene-roll 8s var(--ease-inout) infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__roll--late > span {
+    animation-name: service-scene-roll-late;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__roll--switch > span {
+    animation-name: service-scene-roll-switch;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__roll--done > span {
+    animation-name: service-scene-roll-done;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__mark {
+    animation: service-scene-mark 8s var(--ease-pop) infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__bars span:last-child {
+    animation: service-scene-bar 8s var(--ease-pop) infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__steps li {
+    animation: service-scene-step 8s var(--ease-soft) infinite backwards;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__steps li:nth-child(1) { animation-delay: .6s; }
+  .has-motion .service-scene.is-playing .service-scene__steps li:nth-child(2) { animation-delay: 1.7s; }
+  .has-motion .service-scene.is-playing .service-scene__steps li:nth-child(3) { animation-delay: 2.8s; }
+
+  .has-motion .service-scene.is-playing .service-scene__chart-plot {
+    animation: service-scene-plot 8s var(--ease-inout) infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__chart-pulse {
+    animation: service-scene-pulse 8s var(--ease-out) infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__rise {
+    animation: service-scene-rise 8s var(--ease-inout) infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__toggle-knob {
+    animation: service-scene-knob 8s var(--ease-pop) infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__toggle-on {
+    animation: service-scene-on 8s var(--ease-soft) infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__ring-fill {
+    animation: service-scene-fill 8s var(--ease-inout) infinite;
+  }
+
+  .has-motion .service-scene.is-playing .service-scene__ring-check {
+    animation: service-scene-check 8s var(--ease-pop) infinite;
+  }
+
+  .has-motion .service-scene--voucher.is-playing .service-scene__object,
+  .has-motion .service-scene--voucher.is-playing .service-scene__lift::after {
+    animation-duration: 7.6s;
+  }
+
+  .has-motion .service-scene--marketing.is-playing .service-scene__object,
+  .has-motion .service-scene--marketing.is-playing .service-scene__lift::after {
+    animation-duration: 7s;
+  }
+
+  .has-motion .service-scene--solution.is-playing .service-scene__object,
+  .has-motion .service-scene--solution.is-playing .service-scene__lift::after {
+    animation-duration: 8.2s;
+  }
+</style>

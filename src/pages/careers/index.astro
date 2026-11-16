@@ -3,54 +3,86 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SEO } from '../../seo.config';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import ArrowIcon from '../../components/ArrowIcon.astro';
 import SubpageSidebar from '../../components/SubpageSidebar.astro';
 import { CONTACT } from '../../consts';
 
 const jobs = (await getCollection('careers', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const openJobs = jobs.filter((j) => j.data.open);
+const listedJobs = [...openJobs, ...jobs.filter((j) => !j.data.open)];
 const fmt = (d: Date) => d.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 <BaseLayout title={SEO.careers.title} description={SEO.careers.description} ogTitle={SEO.careers.ogTitle} ogDescription={SEO.careers.ogDescription} image={SEO.careers.ogImage}>
-  <div class="page-board page-careers">
-    <div class="container subpage-layout">
-      <SubpageSidebar />
-      <div class="subpage-main">
-      <Breadcrumb items={[{ name: '채용' }]} />
-      <section class="board-panel" aria-labelledby="careers-title">
-        <div class="board-header">
-          <p class="common-badge">Careers</p>
-          <h1 id="careers-title">채용</h1>
-          <p>결제, 상품권, 마케팅, 솔루션을 함께 다루는 굿데일리에서 실무형 동료를 찾습니다.</p>
+  <div class="page-board page-careers subpage">
+    <SubpageSidebar />
+    <!-- Careers hero -->
+    <header class="subpage-hero subpage-hero--split subpage-hero--board board-header" data-subpage-hero data-ambient>
+      <div class="subpage-hero__sky" aria-hidden="true">
+        <span class="subpage-hero__word" data-subpage-word><span>CAREERS</span></span>
+        <span class="subpage-hero__cloud subpage-hero__cloud--left" data-subpage-cloud="left">
+          <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+        </span>
+        <span class="subpage-hero__cloud subpage-hero__cloud--right" data-subpage-cloud="right">
+          <span><img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" decoding="async" /></span>
+        </span>
+      </div>
+      <div class="container subpage-hero__inner">
+        <div class="subpage-hero__text">
+          <Breadcrumb items={[{ name: '채용' }]} />
+          <p class="common-label" data-intro="0">Careers</p>
+          <h1 class="common-title" id="careers-title" data-intro="0">채용</h1>
+          <p class="common-lead" data-intro="1">결제, 상품권, 마케팅, 솔루션을 함께 다루는 굿데일리에서 실무에 강한 동료를 찾습니다.</p>
         </div>
+        <div class="board-hero__emblem" aria-hidden="true" data-intro="2">
+          <span class="subpage-hero__glow"></span>
+          <span class="subpage-hero__orbit"><i></i><i></i></span>
+          <span class="subpage-hero__orbit board-hero__orbit"><i></i></span>
+          <img class="board-hero__object" src="/images/home/support-careers.webp" alt="" width="361" height="350" decoding="async" />
+        </div>
+      </div>
+    </header>
 
-        {openJobs.length === 0 ? (
-          <div class="board-empty">
+    <!-- Careers list -->
+    <section class="subpage-section board-panel" aria-labelledby="careers-title" data-intro="2">
+      <div class="container">
+        {openJobs.length === 0 && (
+          <div class="subpage-empty board-empty">
+            <span class="subpage-empty__icon" aria-hidden="true">
+              <svg viewBox="0 0 36 36" focusable="false">
+                <path d="M10.5 27.5a6.5 6.5 0 0 1-.9-12.94 8.5 8.5 0 0 1 16.52 1.2A5.9 5.9 0 0 1 25 27.5Z" />
+              </svg>
+            </span>
             <p>현재 모집 중인 공고가 없습니다.</p>
             <p>지원 문의는 <a href={CONTACT.phoneHref}>{CONTACT.phoneDisplay}</a> 또는 <a href={CONTACT.kakaoChannel} target="_blank" rel="noopener">카카오톡 채널</a>로 연락 주세요.</p>
           </div>
-        ) : (
-          <ul class="board-list board-list--careers">
-            {openJobs.map((j) => (
-              <li>
-                <a href={`/careers/${j.slug}/`}>
-                  <span class="board-list__main">
-                    <span class="board-list__eyebrow">Recruiting</span>
-                    <span class="board-list__title">{j.data.title}</span>
+        )}
+        {listedJobs.length > 0 && (
+          <ul class="common-list common-list--light subpage-list--filled board-list board-list--careers">
+            {listedJobs.map((j) => (
+              <li class:list={[!j.data.open && 'board-list__row--closed']}>
+                <a class="common-list__item" href={`/careers/${j.slug}/`}>
+                  <span class="common-list__body board-list__main">
+                    <span class="common-list__title board-list__title">{j.data.title}</span>
                     <span class="board-list__meta">
+                      <strong class:list={['board-status', j.data.open ? 'board-status--open' : 'board-status--closed']}>{j.data.open ? '모집중' : '마감'}</strong>
                       {j.data.employmentType && <em>{j.data.employmentType}</em>}
                       {j.data.location && <em>{j.data.location}</em>}
                       <time datetime={j.data.pubDate.toISOString()}>{fmt(j.data.pubDate)}</time>
                     </span>
                   </span>
-                  <span class="board-list__action">상세보기</span>
+                  <span class="common-list__meta board-list__action">상세보기</span>
+                  <span class="common-list__arrow"><ArrowIcon /></span>
                 </a>
               </li>
             ))}
           </ul>
         )}
-      </section>
       </div>
-    </div>
+    </section>
   </div>
+
+  <script>
+    import '../../scripts/subpage.js';
+  </script>
 </BaseLayout>

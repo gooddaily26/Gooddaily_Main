@@ -38,6 +38,8 @@ const ogImageUrl = new URL(image, SITE.url).href;
 <!doctype html>
 <html lang="ko">
   <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -56,8 +58,6 @@ wcs_do();
 </script>
 
 <meta name="naver-site-verification" content="3fe4ed7cc7cd515ef0a603039e5e1b400be6fe1a" />
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content={SITE.themeColor} />
 
     <title>{fullTitle}</title>
@@ -84,6 +84,8 @@ wcs_do();
 
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href="/fonts/Paperlogy/Paperlogy-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Pretendard/Pretendard-Variable.woff2" as="font" type="font/woff2" crossorigin />
 
     <slot name="jsonld" />
     <ViewTransitions />
@@ -104,6 +106,32 @@ wcs_do();
         }
       });
     </script>
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var enableMotion = function () {
+          root = document.documentElement;
+          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('has-motion');
+        };
+        var pageTransition = '';
+        enableMotion();
+        root.classList.add('is-entering');
+        document.addEventListener('astro:before-preparation', function (event) {
+          var toHome = event.to.pathname === '/';
+          var fromHome = event.from.pathname === '/';
+          pageTransition = toHome === fromHome ? '' : toHome ? 'to-home' : 'to-sub';
+        });
+        document.addEventListener('astro:after-swap', function () {
+          enableMotion();
+          if (!pageTransition || !root.classList.contains('has-motion')) return;
+          if (document.startViewTransition) root.setAttribute('data-page-transition', pageTransition);
+          else if (pageTransition === 'to-sub') root.classList.add('is-entering');
+        });
+        window.setTimeout(function () {
+          if (!window.gooddailyMotionReady) root.classList.remove('has-motion');
+        }, 4000);
+      })();
+    </script>
   </head>
 
   <body>
@@ -112,44 +140,58 @@ wcs_do();
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
     <a href="#main" class="sr-only">본문 바로가기</a>
+    <div class="page-curtain" aria-hidden="true"></div>
     <Header transition:persist />
-    <main id="main" transition:name="page-content">
+    <main id="main">
       <slot />
     </main>
     <Footer transition:persist />
-    <div class="site-floating-actions" aria-label="빠른 이동">
-      <button class="site-scroll-top" type="button" data-scroll-top aria-label="맨 위로 이동">
+    <aside class="quick-menu" aria-label="빠른 메뉴" data-quick-menu>
+      <ul class="quick-menu__actions">
+        <li>
+          <a class="quick-menu__action quick-menu__action--phone" href={CONTACT.phoneHref} aria-label="전화 상담">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M6.6 3.5h2.6l1.4 4-1.9 1.4a11 11 0 0 0 6.4 6.4l1.4-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" />
+            </svg>
+            <span class="quick-menu__label">전화 상담</span>
+          </a>
+        </li>
+        <li>
+          <a class="quick-menu__action quick-menu__action--kakao" href={CONTACT.kakaoChannel} target="_blank" rel="noopener" aria-label="카카오톡 문의">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 4.5c-4.7 0-8.5 3-8.5 6.7 0 2.3 1.5 4.4 3.8 5.6l-.8 3.2 3.6-2.3c.6.1 1.2.2 1.9.2 4.7 0 8.5-3 8.5-6.7S16.700 4.5 12 4.5Z" />
+            </svg>
+            <span class="quick-menu__label">카카오톡 문의</span>
+          </a>
+        </li>
+        <li>
+          <button class="quick-menu__action quick-menu__action--top" type="button" data-scroll-top aria-label="맨 위로 이동">
+            <svg class="quick-menu__progress" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+              <circle cx="20" cy="20" r="19" pathLength="1" data-quick-progress />
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 19V5M6 11l6-6 6 6" />
+            </svg>
+            <span class="quick-menu__label">맨 위로</span>
+          </button>
+        </li>
+      </ul>
+      <button class="quick-menu__toggle" type="button" aria-expanded="false" aria-label="빠른 메뉴 열기" data-quick-toggle>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M6.8 14.2 12 9l5.2 5.2" />
+          <path d="M12 5v14M5 12h14" />
         </svg>
       </button>
-      <a class="site-mobile-inquiry" href={CONTACT.kakaoChannel} target="_blank" rel="noopener">
-        <span>1:1</span>
-        <span>문의</span>
-      </a>
-    </div>
+    </aside>
     <script>
       import '../scripts/smooth-scroll.js';
-      import '../scripts/subpage-animations.js';
+      import '../scripts/motion.js';
+      import '../scripts/footer.js';
 
-      const scrollTopButton = document.querySelector('[data-scroll-top]');
-      const syncFloatingActions = () => {
-        document.documentElement.classList.toggle('is-scroll-top-ready', window.scrollY > 220);
-      };
-
-      const moveToPageTop = (event) => {
+      document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element) || !event.target.closest('[data-scroll-top]')) return;
         event.preventDefault();
-        event.stopPropagation();
         document.dispatchEvent(new CustomEvent('gooddaily:scroll-top'));
-        window.setTimeout(syncFloatingActions, 760);
-      };
-
-      scrollTopButton?.addEventListener('pointerdown', moveToPageTop, { passive: false });
-      scrollTopButton?.addEventListener('click', moveToPageTop);
-
-      window.addEventListener('scroll', syncFloatingActions, { passive: true });
-      document.addEventListener('astro:page-load', syncFloatingActions);
-      syncFloatingActions();
+      });
 
       const visitedListLinksKey = 'gooddaily:visited-list-links';
       const visitedListSelectors = [

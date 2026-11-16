@@ -1,0 +1,61 @@
+---
+import { CONTACT } from '../consts';
+import ArrowIcon from './ArrowIcon.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  phone?: string;
+  id?: string;
+}
+
+const { title, description, phone, id = 'contact-cta-title' } = Astro.props;
+const phoneDisplay = phone ?? CONTACT.phoneDisplay;
+const phoneHref = phone ? `tel:${phone}` : CONTACT.phoneHref;
+---
+
+<section class="subpage-section subpage-section--ghost subpage-contact" aria-labelledby={id}>
+  <span class="subpage-ghost" aria-hidden="true" data-subpage-drift><span>CONTACT</span></span>
+
+  <div class="container subpage-split">
+    <div class="common-section-header common-section-header--left subpage-contact__header">
+      <p class="common-label" data-reveal="up">Contact</p>
+      <h2 id={id} data-reveal="title">{title}</h2>
+      {description && <p class="common-lead" data-reveal="up" data-reveal-delay="0.15">{description}</p>}
+    </div>
+
+    <ul class="common-list common-list--light subpage-list--filled subpage-contact__list" data-reveal="rows">
+      <li>
+        <a class="common-list__item" href={phoneHref}>
+          <span class="common-list__body common-list__body--icon">
+            <img class="common-list__icon" src="/images/home/support-phone.webp" alt="" width="264" height="350" loading="lazy" decoding="async" />
+            <span class="common-list__title">전화 상담</span>
+            <span class="common-list__desc">도입부터 운영까지, 궁금한 점을 전화로 상담해 드립니다.</span>
+          </span>
+          <span class="common-list__meta">{phoneDisplay}</span>
+          <span class="common-list__arrow"><ArrowIcon /></span>
+        </a>
+      </li>
+      <li>
+        <a class="common-list__item" href={CONTACT.kakaoChannel} target="_blank" rel="noopener">
+          <span class="common-list__body common-list__body--icon">
+            <img class="common-list__icon" src="/images/home/support-chat.webp" alt="" width="397" height="350" loading="lazy" decoding="async" />
+            <span class="common-list__title">카카오톡 문의</span>
+            <span class="common-list__desc">간단한 문의는 카카오톡 채널에 남겨 주세요.</span>
+          </span>
+          <span class="common-list__meta"></span>
+          <span class="common-list__arrow"><ArrowIcon /></span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="subpage-contact__sky" aria-hidden="true">
+    <span class="subpage-contact__cloud subpage-contact__cloud--left" data-subpage-rise>
+      <img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" loading="lazy" decoding="async" />
+    </span>
+    <span class="subpage-contact__cloud subpage-contact__cloud--right" data-subpage-rise>
+      <img src="/images/home/hero-cloud-right.webp" alt="" width="880" height="1061" loading="lazy" decoding="async" />
+    </span>
+  </div>
+</section>
