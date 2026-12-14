@@ -140,6 +140,7 @@ export const SERVICES: Service[] = [
     ],
     related: 'solution',
     phone: '010-8570-7714',
+    sourceSite: 'https://marina-giftbuy.pages.dev/',
   },
   {
     slug: 'solution',
